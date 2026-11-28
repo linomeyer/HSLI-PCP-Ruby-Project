@@ -161,7 +161,7 @@ erstes_negatives([3, -2, 5])            #=> -2
 
 ## 4. Demo-Code
 
-Lauffähige Beispiele zu allen Konzepten: `[oo_mixins.rb]`, `[metaprogrammierung.rb]`, `[continuations.rb]`, `[sigils.rb]`, PCP-Übungen `[…]` (Setup siehe `README.md`).
+Lauffähige Beispiele zu allen Konzepten liegen im Ordner `Code/`, ein Unterordner pro Kapitel: `01_grundlagen/`, `02_oo_mixins/`, `03_metaprogrammierung/`, `04_continuations/`, `05_sigils/`, `06_bloecke/`. Jedes Skript beginnt mit dem Beispiel aus dem Bericht und baut es weiter aus, z.B. zu einer Bestell-DSL, Rails-artigen `find_by_*`-Methoden oder Backtracking mit `callcc` (`amb`-Operator). `ruby run_all.rb` führt alle Beispiele aus, PCP-Übungen `[…]` (Setup siehe `Code/README.md`).
 
 ## 5. Technisches Team-Fazit
 
