@@ -1,30 +1,29 @@
 # Kapitel 3.1 – Offene Klassen (Monkey Patching) und Refinements
-#
-# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
-# Das Skript läuft ohne Fehler: ruby 02_oo_mixins/offene_klassen.rb
 
 # ---------------------------------------------------------------------------
 # 1. Monkey Patching: eingebaute Klassen erweitern
 # ---------------------------------------------------------------------------
 # `class Integer` erstellt keine neue Klasse, sondern öffnet die bestehende
 # wieder. Was man hinzufügt, gilt ab sofort für ALLE Integer.
-# So funktioniert z.B. `5.minutes.ago` in Rails.
+# So funktioniert z.B. `5.minutes.ago` in Ruby on Rails.
 
 class Integer
   def minuten = self * 60
 end
 
-5.minuten                    #=> 300
+5.minuten #=> 300
 
 # Das wirkt sogar auf Objekte, die schon vorher existierten:
 class Hund; end
+
 hund = Hund.new
-hund.respond_to?(:bellen)    #=> false
+hund.respond_to?(:bellen) #=> false
 
 class Hund
   def bellen = "Wuff"
 end
-hund.bellen                  #=> "Wuff"
+
+hund.bellen #=> "Wuff"
 
 # ---------------------------------------------------------------------------
 # 2. Die Gefahr: Änderungen sind global
@@ -34,18 +33,18 @@ hund.bellen                  #=> "Wuff"
 # normale Verhalten verlassen.
 
 class String
-  alias_method :original_laenge, :length   # Original unter neuem Namen sichern
-  def length = original_laenge * 2         # absichtlich kaputt
+  alias_method :original_laenge, :length # Original unter neuem Namen speichern
+  def length = original_laenge * 2
 end
 
-"abc".length                 #=> 6    jeder String im Programm ist betroffen
+"abc".length #=> 6    jeder String im Programm ist betroffen
 
-class String                               # wieder reparieren
+class String # wieder reparieren
   alias_method :length, :original_laenge
   remove_method :original_laenge
 end
 
-"abc".length                 #=> 3
+"abc".length #=> 3
 
 # ---------------------------------------------------------------------------
 # 3. Refinements: Änderungen nur in einem Gültigkeitsbereich
@@ -69,9 +68,9 @@ module OhneRefinement
 end
 
 module MitRefinement
-  using Zeiteinheiten          # nur innerhalb dieses Moduls aktiv
+  using Zeiteinheiten # nur innerhalb dieses Moduls aktiv
   def self.test = 5.stunden
 end
 
-OhneRefinement.test          #=> "NoMethodError"
-MitRefinement.test           #=> 18000
+OhneRefinement.test #=> "NoMethodError"
+MitRefinement.test #=> 18000

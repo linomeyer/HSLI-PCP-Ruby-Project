@@ -37,7 +37,7 @@ ruby run_all.rb 03                 # nur Ordner 03_…
 | `datenstrukturen.rb` | | Literale, Symbol vs. String, Enumerable-Ketten, `lazy`, `!`-Konvention |
 | **02_oo_mixins/** | Kap. 3.1 | |
 | `vererbung_mixins.rb` | | `Comparable` aus einem `<=>`, Method Lookup Chain, `protected`, `prepend` |
-| `eigenes_enumerable.rb` | | nur `each` schreiben und die ganze Enumerable-API erhalten, interner vs. externer Iterator |
+| `eigenes_enumerable.rb` | | nur `each` schreiben und die ganze Enumerable-API erhalten |
 | `singleton_klassen.rb` | | Klassen als Objekte, Singleton-Methoden, warum es kein «static» gibt, `extend` |
 | `offene_klassen.rb` | | Monkey Patching, seine Gefahr, Refinements als Lösung |
 | **03_metaprogrammierung/** | Kap. 3.2 | |
