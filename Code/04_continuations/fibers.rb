@@ -1,98 +1,96 @@
 # Kapitel 3.3 – Fibers: der moderne Ersatz für Continuations
 #
-# Ausführen: ruby 04_continuations/fibers.rb
+# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
+# Ausführen: ruby 04_continuations/fibers.rb   (Abschnitte 2 und 4 geben etwas aus,
+# weil man dort die Reihenfolge der Abläufe sehen soll)
+#
+# Eine Fiber ist ein Stück Code, das man pausieren und später fortsetzen kann:
+#   fiber.resume    startet die Fiber bzw. setzt sie fort
+#   Fiber.yield x   pausiert die Fiber und gibt x an den Aufrufer von resume
+# Anders als bei einer Continuation kann man an eine Stelle nur einmal
+# zurückkehren («einmal verwendbare Continuation»). Dafür ist sie viel
+# einfacher zu verstehen und effizienter.
 
-puts "== 1. Das Beispiel aus dem Bericht: Fibonacci-Generator =="
-fib = Fiber.new { a, b = 0, 1; loop { Fiber.yield a; a, b = b, a + b } }
-p 6.times.map { fib.resume }      #=> [0, 1, 1, 2, 3, 5]
+# ---------------------------------------------------------------------------
+# 1. Beispiel aus dem Bericht: Fibonacci-Generator
+# ---------------------------------------------------------------------------
+# Die Endlosschleife ist kein Problem: Nach jedem Fiber.yield pausiert die
+# Fiber, bis jemand das nächste Mal resume aufruft.
 
-puts "\n== 2. Ablauf sichtbar gemacht: Fiber und Aufrufer wechseln sich ab =="
+fib = Fiber.new do
+  a, b = 0, 1
+  loop do
+    Fiber.yield a            # Wert abliefern und pausieren
+    a, b = b, a + b          # läuft erst beim nächsten resume weiter
+  end
+end
+
+6.times.map { fib.resume }   #=> [0, 1, 1, 2, 3, 5]
+fib.resume                   #=> 8    die Fiber macht dort weiter, wo sie war
+
+# ---------------------------------------------------------------------------
+# 2. Werte fliessen in beide Richtungen
+# ---------------------------------------------------------------------------
+#   resume(x)        x kommt in der Fiber als Ergebnis von Fiber.yield an
+#   Fiber.yield(y)   y kommt beim Aufrufer als Ergebnis von resume an
+# Beim Ausführen sieht man, wie Fiber und Aufrufer sich abwechseln.
+
 f = Fiber.new do |start|
   puts "  [Fiber] gestartet mit #{start}"
   antwort = Fiber.yield :erster_halt
   puts "  [Fiber] bekam #{antwort}"
-  Fiber.yield :zweiter_halt
-  :fertig
+  :fertig                    # der letzte Wert ist das Ergebnis des letzten resume
 end
 
-puts "[Main]  resume(:los)    -> #{f.resume(:los)}"
-puts "[Main]  resume(:hallo)  -> #{f.resume(:hallo)}"
-puts "[Main]  resume          -> #{f.resume}"
-puts "[Main]  f.alive?        -> #{f.alive?}"
-begin
-  f.resume
-rescue FiberError => e
-  puts "[Main]  resume          -> FiberError: #{e.message}   («einmal verwendbar»)"
-end
+puts "[Main] erhält #{f.resume(:los)}"
+puts "[Main] erhält #{f.resume(:hallo)}"
+f.alive?                     #=> false
+# f.resume                   # FiberError: attempt to resume a terminated fiber
 
-puts "\n== 3. Enumerator: Fibers unter der Haube =="
-# Enumerator.new baut intern auf einer Fiber auf – `y << x` entspricht Fiber.yield.
+# ---------------------------------------------------------------------------
+# 3. Enumerator: Fibers unter der Haube
+# ---------------------------------------------------------------------------
+# Enumerator.new verpackt genau so einen Generator, `y << a` entspricht
+# Fiber.yield a. Dazu gibt es alle Enumerable-Methoden gratis, auch lazy.
+
 fibonacci = Enumerator.new do |y|
   a, b = 0, 1
-  loop { y << a; a, b = b, a + b }
+  loop do
+    y << a
+    a, b = b, a + b
+  end
 end
 
-p fibonacci.take(10)
-p fibonacci.lazy.select(&:odd?).map { it * 10 }.first(5)
-puts "erste Fibonacci-Zahl mit 100 Stellen: Index #{fibonacci.find_index { it.digits.size >= 100 }}"
+fibonacci.take(8)                       #=> [0, 1, 1, 2, 3, 5, 8, 13]
+fibonacci.lazy.select(&:odd?).first(4)  #=> [1, 1, 3, 5]
 
-puts "\n-- Externe Iteration: zwei Collections im Gleichschritt --"
+# Externe Iteration mit next: So lassen sich zwei Collections im Gleichschritt
+# durchlaufen, was mit internen Iteratoren (each) nicht geht.
 farben = %w[rot gruen blau].each
-zahlen = [1, 2, 3, 4].each
-loop { puts "  #{farben.next} – #{zahlen.next}" }   # loop fängt StopIteration ab
+zahlen = [1, 2, 3].each
+paare = []
+loop { paare << [farben.next, zahlen.next] }   # loop endet, wenn next nichts mehr hat
+paare                                          #=> [["rot", 1], ["gruen", 2], ["blau", 3]]
 
-puts "\n== 4. Pipeline aus Fibers (Producer → Filter → Consumer) =="
-# Jede Stufe holt sich nur so viele Werte, wie sie braucht (Pull-Prinzip).
-produzent = Fiber.new do
-  %w[ruby java Rust go Clojure prolog haskell].each { Fiber.yield it }
-  nil
-end
+# ---------------------------------------------------------------------------
+# 4. Kooperatives Multitasking
+# ---------------------------------------------------------------------------
+# Mehrere Fibers lassen sich abwechselnd ausführen. Jede gibt die Kontrolle
+# freiwillig mit Fiber.yield ab (kooperativ, nicht präemptiv wie Threads).
+# Ein Scheduler verteilt sie reihum. Nach genau diesem Prinzip arbeitet
+# Rubys Fiber-Scheduler für asynchrone I/O: Wartet eine Fiber auf das Netz,
+# kommt die nächste dran.
 
-grossbuchstaben = Fiber.new do
-  while (wort = produzent.resume)
-    Fiber.yield wort.capitalize if wort.length > 2
+aufgaben = {
+  "Download" => Fiber.new { 3.times { |i| Fiber.yield "#{(i + 1) * 33}%" } },
+  "Rechnen"  => Fiber.new { 2.times { |i| Fiber.yield "Schritt #{i + 1}" } }
+}
+
+until aufgaben.empty?
+  aufgaben.each do |name, fiber|
+    meldung = fiber.resume
+    puts "  #{name}: #{meldung}" if fiber.alive?
   end
-  nil
+  aufgaben.reject! { |_, fiber| !fiber.alive? }
 end
-
-while (wort = grossbuchstaben.resume)
-  puts "  verarbeitet: #{wort}"
-end
-
-puts "\n== 5. Kooperatives Multitasking: ein Mini-Scheduler =="
-# Fibers geben die Kontrolle freiwillig ab (Fiber.yield). Ein Scheduler verteilt
-# sie reihum – das ist das Grundprinzip hinter dem Fiber-Scheduler für async I/O.
-
-class MiniScheduler
-  def initialize = @aufgaben = []
-
-  def starte(name, &block)
-    @aufgaben << [name, Fiber.new(&block)]
-  end
-
-  def laufen
-    until @aufgaben.empty?
-      name, fiber = @aufgaben.shift
-      meldung = fiber.resume
-      if fiber.alive?
-        puts "  #{name.ljust(10)} #{meldung}"
-        @aufgaben << [name, fiber]          # hinten wieder anstellen
-      else
-        puts "  #{name.ljust(10)} ✔ fertig"
-      end
-    end
-  end
-end
-
-s = MiniScheduler.new
-s.starte("Download") { 3.times { |i| Fiber.yield "#{(i + 1) * 33}% geladen" } }
-s.starte("Rechnen")  { 2.times { |i| Fiber.yield "Schritt #{i + 1}/2" } }
-s.starte("Logger")   { Fiber.yield "schreibe Log" }
-s.laufen
-
-puts "\n== 6. Echter Fiber-Scheduler: nebenläufige Wartezeiten =="
-# Mit einem Fiber-Scheduler (z.B. Gem 'async') blockiert sleep/IO nur die eigene
-# Fiber. Hier zum Vergleich dasselbe mit Threads (sie geben den GVL beim Warten frei):
-start = Time.now
-%w[A B C].map { |n| Thread.new { sleep 0.2; n } }.each(&:join)
-puts "  3 × sleep(0.2) nebenläufig: #{(Time.now - start).round(2)} s statt 0.6 s"
+# gibt aus: Download: 33%, Rechnen: Schritt 1, Download: 66%, Rechnen: Schritt 2, Download: 99%

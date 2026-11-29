@@ -1,62 +1,56 @@
 # Kapitel 3.1 – Mixin Enumerable: wer `each` implementiert, bekommt die ganze Collection-API
 #
-# Ausführen: ruby 02_oo_mixins/eigenes_enumerable.rb
+# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
+# Das Skript läuft ohne Fehler: ruby 02_oo_mixins/eigenes_enumerable.rb
+
+# ---------------------------------------------------------------------------
+# 1. Eine eigene Collection
+# ---------------------------------------------------------------------------
+# Enumerable verlangt von der Klasse nur eine einzige Methode: each.
+# Alle anderen Methoden (map, select, sort_by, sum, ...) baut das Modul selbst
+# auf each auf. Das ist das Mixin-Prinzip in Reinform: eine Methode liefern,
+# sechzig bekommen.
 
 class Kurs
   include Enumerable
 
-  Teilnehmer = Struct.new(:name, :note)
+  Teilnehmer = Struct.new(:name, :note)   # Struct: kleine Klasse mit zwei Feldern
 
-  def initialize(titel) = (@titel, @teilnehmer = titel, [])
+  def initialize = @teilnehmer = []
 
-  def <<(teilnehmer)
-    @teilnehmer << teilnehmer
-    self                                     # erlaubt Verkettung: kurs << a << b
+  def add(name, note)
+    @teilnehmer << Teilnehmer.new(name, note)
+    self                                   # erlaubt Verkettung: kurs.add(...).add(...)
   end
 
-  # Die EINZIGE Methode, die wir für Enumerable schreiben müssen.
+  # yield übergibt jedes Element an den Block des Aufrufers.
   def each
-    return enum_for(:each) unless block_given?   # ohne Block: externer Iterator
+    return enum_for(:each) unless block_given?   # siehe Abschnitt 3
     @teilnehmer.each { |t| yield t }
     self
   end
 end
 
-pcp = Kurs.new("PCP")
-pcp << Kurs::Teilnehmer.new("Ada", 5.5) << Kurs::Teilnehmer.new("Bob", 4.0) <<
-  Kurs::Teilnehmer.new("Cleo", 6.0) << Kurs::Teilnehmer.new("Dan", 3.5)
+pcp = Kurs.new.add("Ada", 5.5).add("Bob", 4.0).add("Cleo", 6.0).add("Dan", 3.5)
 
-puts "== Alles gratis dank Enumerable =="
-puts "map(&:name)              #=> #{pcp.map(&:name)}"
-puts "select { note >= 4 }     #=> #{pcp.select { it.note >= 4 }.map(&:name)}"
-puts "max_by(&:note).name      #=> #{pcp.max_by(&:note).name}"
-puts "sum(&:note) / count      #=> #{(pcp.sum(&:note) / pcp.count).round(2)}"
-puts "sort_by(&:note).first    #=> #{pcp.sort_by(&:note).first.name}"
-puts "any? { note < 4 }        #=> #{pcp.any? { it.note < 4 }}"
-puts "partition (bestanden)    #=> #{pcp.partition { it.note >= 4 }.map { |g| g.map(&:name) }}"
-puts "each_with_index          #=> #{pcp.each_with_index.map { |t, i| "#{i + 1}. #{t.name}" }}"
-puts "include?                 #=> #{pcp.include?(Kurs::Teilnehmer.new("Ada", 5.5))}"
-puts "Methoden aus Enumerable: #{Enumerable.instance_methods.size}"
+# ---------------------------------------------------------------------------
+# 2. Alles gratis dank Enumerable
+# ---------------------------------------------------------------------------
+pcp.map(&:name)                               #=> ["Ada", "Bob", "Cleo", "Dan"]
+pcp.select { |t| t.note >= 4 }.map(&:name)    #=> ["Ada", "Bob", "Cleo"]
+pcp.max_by(&:note).name                       #=> "Cleo"
+pcp.sum(&:note) / pcp.count                   #=> 4.75
+Enumerable.instance_methods.size              #=> 61
 
-puts "\n== Externer Iterator (enum_for) =="
+# ---------------------------------------------------------------------------
+# 3. Interner vs. externer Iterator
+# ---------------------------------------------------------------------------
+# Mit Block ist each ein INTERNER Iterator: each steuert die Schleife und ruft
+# den Block für jedes Element auf.
+# Ohne Block liefert each (dank enum_for) einen Enumerator, also einen
+# EXTERNEN Iterator wie in Java: Der Aufrufer holt die Elemente mit next
+# selbst ab, wann er will. Intern steckt dahinter eine Fiber (04_continuations).
+
 iter = pcp.each
-puts iter.next.name
-puts iter.next.name
-
-puts "\n== Lazy funktioniert ebenfalls =="
-p pcp.lazy.select { it.note > 4 }.map(&:name).first(1)
-
-# Bonus: Unendliche, selbstgebaute Collection – Enumerable + lazy
-class Primzahlen
-  include Enumerable
-
-  def each
-    return enum_for(:each) unless block_given?
-    (2..).each { |n| yield n if (2..Integer.sqrt(n)).none? { n % it == 0 } }
-  end
-end
-
-puts "\n== Unendliche Collection =="
-puts "erste 10 Primzahlen       #=> #{Primzahlen.new.first(10)}"
-puts "erste Primzahl > 1000     #=> #{Primzahlen.new.find { it > 1000 }}"
-puts "Primzwillinge (lazy)      #=> #{Primzahlen.new.lazy.each_cons(2).select { |a, b| b - a == 2 }.first(4)}"
+iter.next.name               #=> "Ada"
+iter.next.name               #=> "Bob"

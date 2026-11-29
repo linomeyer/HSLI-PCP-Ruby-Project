@@ -1,87 +1,104 @@
 # Kapitel 3.4 – Sigils: das Präfix zeigt den Gültigkeitsbereich
 #
-# Ausführen: ruby 05_sigils/sigils.rb
+# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
+# Das Skript läuft ohne Fehler: ruby 05_sigils/sigils.rb
+#
+#   name    lokale Variable     nur in der aktuellen Methode bzw. im aktuellen Block
+#   @name   Instanzvariable     gehört zu einem einzelnen Objekt
+#   @@name  Klassenvariable     geteilt von Klasse, Instanzen und allen Unterklassen
+#   $name   globale Variable    überall sichtbar
+#   Name    Konstante           Grossbuchstabe am Anfang (auch Klassennamen)
+#   :name   Symbol              kein Gültigkeitsbereich, sondern ein eigener Datentyp
 
-$debug = true                          # $  globale Variable
-MAX = 3                                # Grossbuchstabe → Konstante
+# ---------------------------------------------------------------------------
+# 1. Alle Sigils in einer Klasse
+# ---------------------------------------------------------------------------
+$protokoll = []                    # $  global: von überall erreichbar
+MAX = 3                            #    Konstante
 
 class Zaehler
-  @@total = 0                          # @@ Klassenvariable (ganze Hierarchie)
+  @@total = 0                      # @@ zählt über ALLE Zähler hinweg
 
   def initialize(name)
-    @name = name                       # @  Instanzvariable (pro Objekt)
+    @name = name                   # @  jedes Objekt hat sein eigenes @name und @count
     @count = 0
   end
 
   def tick
-    schritt = 1                        # lokale Variable (nur in dieser Methode)
+    schritt = 1                    #    lokal: existiert nur, solange tick läuft
     @count += schritt
     @@total += schritt
-    puts "  [debug] #{@name}: #{@count} (total #{@@total})" if $debug
+    $protokoll << "#{@name}:#{@count}"
     self
   end
 
-  def voll? = @count >= MAX            # ?  Prädikat
-  def reset! = (@count = 0; self)      # !  «gefährlich»/mutierend
-  def name=(neu)                       # =  Setter → z.name = "x"
+  def count = @count
+  def self.total = @@total
+
+  # Suffix-Konventionen bei Methodennamen:
+  def voll? = @count >= MAX        # ?  liefert true/false
+  def reset! = @count = 0          # !  «Achtung»: verändert das Objekt
+  def name=(neu)                   # =  Setter, aufrufbar als z.name = "x"
     @name = neu
   end
-
-  def self.total = @@total
 end
 
-puts "== 1. Alle Sigils im Einsatz =="
-a, b = Zaehler.new("a"), Zaehler.new("b")
+a = Zaehler.new("a")
+b = Zaehler.new("b")
 a.tick.tick.tick
 b.tick
-puts "a.voll? #=> #{a.voll?}   b.voll? #=> #{b.voll?}"
-puts "Zaehler.total #=> #{Zaehler.total}"
-a.name = "A"
-a.reset!.tick
 
-puts "\n== 2. defined? zeigt, was Ruby am Namen erkennt =="
+a.count                      #=> 3      @count gehört jedem Objekt einzeln
+b.count                      #=> 1
+Zaehler.total                #=> 4      @@total teilen sich alle
+a.voll?                      #=> true
+$protokoll                   #=> ["a:1", "a:2", "a:3", "b:1"]
+
+a.name = "A"                 # sieht aus wie eine Zuweisung, ruft aber die Methode name= auf
+a.reset!
+a.tick
+$protokoll.last              #=> "A:1"
+
+# Weil @x immer eine Instanzvariable ist, braucht Ruby weder `this.x` noch
+# Felddeklarationen. Nie gesetzte Instanzvariablen sind einfach nil, Vorsicht
+# also bei Tippfehlern: @cuont statt @count gibt nil statt einer Fehlermeldung.
+
+# ---------------------------------------------------------------------------
+# 2. Ruby erkennt die Art einer Variable allein am Namen
+# ---------------------------------------------------------------------------
 lokal = 1
 @instanz = 1
-$global = 1
-{
-  "lokal" => defined?(lokal),
-  "@instanz" => defined?(@instanz),
-  "Zaehler.class_variables" => Zaehler.class_variables.inspect,   # @@ hängt am lexikalischen Scope
-  "$global" => defined?($global),
-  "MAX" => defined?(MAX),
-  "puts" => defined?(puts),
-  "@gibts_nicht" => defined?(@gibts_nicht).inspect
-}.each { |name, art| puts "  #{name.ljust(22)} -> #{art}" }
+defined?(lokal)              #=> "local-variable"
+defined?(@instanz)           #=> "instance-variable"
+defined?($protokoll)         #=> "global-variable"
+defined?(MAX)                #=> "constant"
 
-puts "\n== 3. Nicht initialisierte Instanzvariablen sind nil (keine Exception) =="
-class Leer
-  def lies = @nie_gesetzt.inspect
-end
-puts "Leer.new.lies #=> #{Leer.new.lies}"
-begin
-  nie_gesetzt_lokal
-rescue NameError => e
-  puts "lokale Variable ohne Zuweisung -> NameError: #{e.message[/undefined local variable or method '[^']+'/]}"
-end
+# ---------------------------------------------------------------------------
+# 3. Stolperfalle: @@ wird mit allen Unterklassen GETEILT
+# ---------------------------------------------------------------------------
+# Es gibt nur EINE Variable @@geraeusch für Tier, Katze und Hund zusammen.
+# Jede Unterklasse überschreibt sie auch für alle anderen.
 
-puts "\n== 4. Stolperfalle: @@ wird mit allen Unterklassen GETEILT =="
 class Tier
   @@geraeusch = "..."
   def self.geraeusch = @@geraeusch
 end
 
 class Katze < Tier
-  @@geraeusch = "Miau"                 # überschreibt die Variable von Tier!
+  @@geraeusch = "Miau"
 end
 
 class Hund < Tier
-  @@geraeusch = "Wuff"                 # … und die von Katze
+  @@geraeusch = "Wuff"
 end
 
-puts "Tier.geraeusch  #=> #{Tier.geraeusch}"
-puts "Katze.geraeusch #=> #{Katze.geraeusch}   ← überrascht!"
+Katze.geraeusch              #=> "Wuff"   überraschend!
+Tier.geraeusch               #=> "Wuff"
 
-puts "\n-- Lösung: Instanzvariable des Klassenobjekts (class-level @) --"
+# Lösung: eine Instanzvariable des Klassenobjekts (@ direkt im Klassenkörper).
+# Weil jede Klasse ein eigenes Objekt ist (siehe 02_oo_mixins/singleton_klassen.rb),
+# hat jede ihre eigene Variable.
+
 class Tier2
   @geraeusch = "..."
   class << self
@@ -97,38 +114,20 @@ class Hund2 < Tier2
   @geraeusch = "Wuff"
 end
 
-puts "Tier2  #=> #{Tier2.geraeusch}, Katze2 #=> #{Katze2.geraeusch}, Hund2 #=> #{Hund2.geraeusch}"
+Katze2.geraeusch             #=> "Miau"
+Hund2.geraeusch              #=> "Wuff"
 
-puts "\n== 5. Konstanten sind nur «fast» konstant =="
-GRUSS = String.new("Hallo")           # (String-Literale werden künftig eingefroren)
-GRUSS << " Welt"                       # Objekt mutieren: erlaubt!
-puts "GRUSS nach << #=> #{GRUSS}"
-FROZEN = "fix".freeze
-begin
-  FROZEN << "!"
-rescue FrozenError => e
-  puts "FROZEN << '!' -> FrozenError: #{e.message}"
-end
-# Neuzuweisung (GRUSS = "x") ist ebenfalls erlaubt, erzeugt aber eine Warnung.
+# ---------------------------------------------------------------------------
+# 4. Konstanten sind nur «fast» konstant
+# ---------------------------------------------------------------------------
+# Eine Konstante schützt nur vor Neuzuweisung, und auch das nur mit einer
+# Warnung. Das Objekt dahinter kann man trotzdem verändern, ausser es ist mit
+# freeze eingefroren.
 
-puts "\n== 6. Vordefinierte globale Variablen =="
-puts "  $PROGRAM_NAME  #=> #{$PROGRAM_NAME}"
-puts "  $stdout.class  #=> #{$stdout.class}"
-"PCP 2026" =~ /(\d+)/
-puts "  $~ / $1 nach Regex-Match #=> #{$~[0]} / #{$1}"
-puts "  $LOAD_PATH.size #=> #{$LOAD_PATH.size}"
+GRUSS = String.new("Hallo")
+GRUSS << " Welt"
+GRUSS                        #=> "Hallo Welt"
+# GRUSS = "neu"              # warning: already initialized constant GRUSS
 
-puts "\n== 7. Symbole: eindeutige, unveränderliche Namen =="
-puts ":name.object_id == :name.object_id         #=> #{:name.object_id == :name.object_id}"
-puts "String.new('n').object_id == String.new('n').object_id #=> false"
-puts ":name.frozen?                              #=> #{:name.frozen?}"
-puts "Symbole als Methodennamen: [1,2,3].map(&:to_s) #=> #{[1, 2, 3].map(&:to_s)}"
-puts "Symbole als Hash-Keys:     #{{name: "Ada"}.keys.first.class}"
-
-puts "\n== 8. Suffix-Konventionen in der Standardbibliothek =="
-liste = [3, 1, 2]
-sortiert = liste.sort
-puts "sort  → neues Array #{sortiert}, Original unverändert #{liste}"
-liste.sort!
-puts "sort! → Original verändert: #{liste}"
-puts "[].empty? #=> #{[].empty?},  0.zero? #=> #{0.zero?},  nil.nil? #=> #{nil.nil?}"
+FIX = "fix".freeze
+# FIX << "!"                 # FrozenError: can't modify frozen String: "fix"

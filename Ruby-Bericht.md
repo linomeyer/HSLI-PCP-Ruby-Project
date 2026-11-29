@@ -33,7 +33,7 @@ end
 [1, 2, 3, 4, 5, 6].select(&:even?).map { |n| n * n }.sum   #=> 56
 ```
 
-**Besonderheiten.** Objekte entstehen über Klassen (`Person.new`), aber diese Klassen sind jederzeit offen und veränderbar. Mixins, Singleton-Klassen, Blöcke und eine sehr mächtige **Metaprogrammierung** machen Ruby ideal für **interne DSLs** wie Rails, RSpec oder Rake. Diese Konzepte zeigt Kapitel 3.
+**Besonderheiten.** Objekte entstehen über Klassen (`Person.new`), aber diese Klassen sind jederzeit offen und veränderbar. Mixins, Singleton-Klassen und eine sehr mächtige **Metaprogrammierung** machen Ruby ideal für **interne DSLs** wie Rails, RSpec oder Rake. Diese Konzepte zeigt Kapitel 3.
 
 ## 3. Interessante Sprachkonzepte
 
@@ -142,30 +142,13 @@ Als **Sigils** bezeichnet man Präfix-Zeichen, die etwas über einen Bezeichner 
 
 Dazu kommen **Suffix-Konventionen** bei Methodennamen: `?` steht für ein Prädikat (`voll?`, `empty?`), `!` für eine «gefährliche»/mutierende Variante (`sort!` vs. `sort`), `=` für einen Setter (`host=`). Weil `@x` immer eine Instanzvariable ist, braucht Ruby weder `this.x` noch Feld-Deklarationen. Der Gültigkeitsbereich ist direkt im Namen sichtbar.
 
-### 3.5 Blöcke
-
-Fast jede Methode kann einen **Block** (`{ … }` oder `do … end`) entgegennehmen und ihn mit `yield` aufrufen. So schreibt man eigene Kontrollstrukturen wie `each`, `times` oder `File.open` als gewöhnliche Methoden. Ein Block ist eine **Closure**: Er kann lokale Variablen der Umgebung lesen *und verändern*. Ein `return` im Block beendet die *umgebende Methode* und nicht nur den Block. Deshalb verhalten sich Blöcke wie fest eingebaute Schleifen.
-
-```ruby
-def zweimal = (yield; yield)            # eigene Kontrollstruktur
-zaehler = 0
-zweimal { zaehler += 1 }                # Block verändert lokale Variable
-zaehler                                 #=> 2
-
-def erstes_negatives(zahlen)
-  zahlen.each { |n| return n if n < 0 } # return verlässt die ganze Methode
-  nil
-end
-erstes_negatives([3, -2, 5])            #=> -2
-```
-
 ## 4. Demo-Code
 
-Lauffähige Beispiele zu allen Konzepten liegen im Ordner `Code/`, ein Unterordner pro Kapitel: `01_grundlagen/`, `02_oo_mixins/`, `03_metaprogrammierung/`, `04_continuations/`, `05_sigils/`, `06_bloecke/`. Jedes Skript beginnt mit dem Beispiel aus dem Bericht und baut es weiter aus, z.B. zu einer Bestell-DSL, Rails-artigen `find_by_*`-Methoden oder Backtracking mit `callcc` (`amb`-Operator). `ruby run_all.rb` führt alle Beispiele aus, PCP-Übungen `[…]` (Setup siehe `Code/README.md`).
+Lauffähige Beispiele zu allen Konzepten liegen im Ordner `Code/`, ein Unterordner pro Kapitel: `01_grundlagen/`, `02_oo_mixins/`, `03_metaprogrammierung/`, `04_continuations/`, `05_sigils/`. Jedes Skript beginnt mit dem Beispiel aus dem Bericht und beleuchtet dann die Ideen dahinter, z.B. die Kehrseite von `instance_eval`, Rails-artige `find_by_*`-Methoden oder Backtracking mit `callcc` (`amb`-Operator). `ruby run_all.rb` führt alle Beispiele aus, PCP-Übungen `[…]` (Setup siehe `Code/README.md`).
 
 ## 5. Technisches Team-Fazit
 
-Ruby ist eine **sehr ausdrucksstarke und angenehm zu lesende** Sprache. Konsequente Objektorientierung, Blöcke und Mixins erlauben deutlich kompakteren Code als in Java. Die Metaprogrammierung ist beeindruckend, hat aber ihren Preis: Weil Methoden erst zur Laufzeit entstehen, helfen IDE und Compiler weniger, und Fehler zeigen sich spät. Dazu kommen die vergleichsweise geringe Performance und der Global VM Lock, der echte Parallelität einschränkt (Ractors sind noch experimentell). Für **Web-Backends (Rails), Skripting, Prototypen und DSLs** würden wir Ruby gerne einsetzen. Für grosse, performance-kritische oder stark typisierte Systeme würden wir eher zu Java, Kotlin oder Rust greifen.
+Ruby ist eine **sehr ausdrucksstarke und angenehm zu lesende** Sprache. Konsequente Objektorientierung, Mixins und offene Klassen erlauben deutlich kompakteren Code als in Java. Die Metaprogrammierung ist beeindruckend, hat aber ihren Preis: Weil Methoden erst zur Laufzeit entstehen, helfen IDE und Compiler weniger, und Fehler zeigen sich spät. Dazu kommen die vergleichsweise geringe Performance und der Global VM Lock, der echte Parallelität einschränkt (Ractors sind noch experimentell). Für **Web-Backends (Rails), Skripting, Prototypen und DSLs** würden wir Ruby gerne einsetzen. Für grosse, performance-kritische oder stark typisierte Systeme würden wir eher zu Java, Kotlin oder Rust greifen.
 
 ## 6. Persönliches Fazit
 

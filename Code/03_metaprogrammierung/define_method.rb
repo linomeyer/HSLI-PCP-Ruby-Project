@@ -1,8 +1,17 @@
-# Kapitel 3.2 – define_method: Methoden dynamisch erzeugen
+# Kapitel 3.2 – define_method: Methoden zur Laufzeit erzeugen
 #
-# Ausführen: ruby 03_metaprogrammierung/define_method.rb
+# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
+# Das Skript läuft ohne Fehler: ruby 03_metaprogrammierung/define_method.rb
 
-puts "== 1. attr_accessor selbst nachbauen =="
+# ---------------------------------------------------------------------------
+# 1. attr_accessor selbst nachbauen
+# ---------------------------------------------------------------------------
+# attr_accessor ist kein Schlüsselwort, sondern eine ganz normale Methode der
+# Klasse Module. Weil der Klassenkörper ausführbarer Code ist, läuft sie beim
+# Laden der Klasse und erzeugt Getter und Setter. Mit define_method geht das
+# genauso:
+#   define_method(name) { ... }        erzeugt eine Methode mit diesem Namen
+#   instance_variable_get("@marke")    liest eine Instanzvariable über ihren Namen
 
 class Module
   def mein_attr_accessor(*namen)
@@ -14,93 +23,55 @@ class Module
 end
 
 class Auto
-  mein_attr_accessor :marke, :ps
+  mein_attr_accessor :marke, :ps       # ein normaler Methodenaufruf im Klassenkörper
 end
 
 auto = Auto.new
 auto.marke = "VW"
-auto.ps = 150
-puts "#{auto.marke}, #{auto.ps} PS"
-puts "Generierte Methoden: #{Auto.public_instance_methods(false).sort}"
+auto.marke                   #=> "VW"
+Auto.instance_methods(false).sort   #=> [:marke, :marke=, :ps, :ps=]
 
-puts "\n== 2. Weitergedacht: typisierte Attribute mit Default und Validierung =="
-
-module Attribute
-  def attribut(name, typ, default: nil, &validierung)
-    @attribute ||= []
-    @attribute << name
-
-    define_method(name) do
-      instance_variable_defined?("@#{name}") ? instance_variable_get("@#{name}") : default
-    end
-
-    define_method("#{name}=") do |wert|
-      unless wert.is_a?(typ)
-        raise TypeError, "#{name} muss #{typ} sein, nicht #{wert.class}"
-      end
-      if validierung && !validierung.call(wert)
-        raise ArgumentError, "ungültiger Wert für #{name}: #{wert.inspect}"
-      end
-      instance_variable_set("@#{name}", wert)
-    end
-
-    define_method("#{name}?") { !send(name).nil? }   # Prädikat gratis dazu
-  end
-
-  def attribute = @attribute
-end
-
-class Produkt
-  extend Attribute
-
-  attribut :name,  String
-  attribut :preis, Numeric, default: 0 do |p| p >= 0 end
-  attribut :menge, Integer, default: 1 do |m| m.between?(1, 99) end
-
-  def to_s = self.class.attribute.map { |a| "#{a}=#{send(a).inspect}" }.join(", ")
-end
-
-kaffee = Produkt.new
-puts "Defaults:       #{kaffee}"
-kaffee.name = "Kaffee"
-kaffee.preis = 4.5
-puts "Gesetzt:        #{kaffee}"
-puts "kaffee.name?    #=> #{kaffee.name?}"
-
-[[:preis=, "gratis"], [:preis=, -1], [:menge=, 100]].each do |setter, wert|
-  kaffee.send(setter, wert)
-rescue TypeError, ArgumentError => e
-  puts "#{setter}(#{wert.inspect}) -> #{e.class}: #{e.message}"
-end
-
-puts "\n== 3. Methodenfamilien aus Daten generieren =="
+# ---------------------------------------------------------------------------
+# 2. Methodenfamilien aus Daten erzeugen
+# ---------------------------------------------------------------------------
+# Für jede Farbe entstehen zwei Methoden: rot? und schalte_auf_rot! usw.
+# Kommt eine Farbe dazu, ergänzt man nur das Array, nicht den Code.
 
 class Ampel
-  ZUSTAENDE = %i[rot gelb gruen].freeze
+  FARBEN = %i[rot gelb gruen]          # %i[...] = Array von Symbolen
 
-  attr_reader :zustand
+  def initialize = @farbe = :rot
 
-  def initialize = @zustand = :rot
-
-  ZUSTAENDE.each do |farbe|
-    define_method("#{farbe}?") { @zustand == farbe }
-    define_method("schalte_auf_#{farbe}!") do
-      puts "  #{@zustand} -> #{farbe}"
-      @zustand = farbe
-      self
-    end
+  FARBEN.each do |farbe|
+    define_method("#{farbe}?") { @farbe == farbe }
+    define_method("schalte_auf_#{farbe}!") { @farbe = farbe }
   end
 end
 
 ampel = Ampel.new
-ampel.schalte_auf_gruen!.schalte_auf_gelb!
-puts "ampel.gelb?  #=> #{ampel.gelb?}"
-puts "ampel.rot?   #=> #{ampel.rot?}"
-puts "Generiert:   #{Ampel.instance_methods(false).sort}"
+ampel.schalte_auf_gruen!
+ampel.gruen?                 #=> true
+ampel.rot?                   #=> false
 
-puts "\n== 4. define_method ist eine Closure (def nicht!) =="
-zaehler = 0
-Ampel.define_method(:zaehle) { zaehler += 1 }     # sieht die lokale Variable
-3.times { ampel.zaehle }
-puts "zaehler nach 3 Aufrufen #=> #{zaehler}"
-# Mit `def` wäre `zaehler` im Methodenkörper unbekannt: def öffnet einen neuen Scope.
+# ---------------------------------------------------------------------------
+# 3. Warum das nur mit define_method geht und nicht mit def
+# ---------------------------------------------------------------------------
+# Oben benutzt der Methodenkörper die Variable `farbe` aus der each-Schleife.
+# Das klappt, weil der Block von define_method eine Closure ist: Er merkt sich
+# die lokalen Variablen seiner Umgebung.
+#
+# `def` dagegen ist ein «Scope Gate»: Es öffnet einen komplett neuen
+# Gültigkeitsbereich, in dem lokale Variablen von aussen unsichtbar sind.
+
+basis = 100
+
+class Rechner; end
+
+Rechner.define_method(:mit_closure) { basis + 1 }   # sieht basis
+
+class Rechner
+  def ohne_closure = basis + 1                      # sieht basis NICHT
+end
+
+Rechner.new.mit_closure      #=> 101
+# Rechner.new.ohne_closure   # NameError: undefined local variable or method 'basis'

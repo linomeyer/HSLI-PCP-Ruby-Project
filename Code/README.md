@@ -1,46 +1,55 @@
 # Ruby – Demo-Code zum Bericht
 
-Lauffähige Beispiele zu allen Konzepten aus `Ruby-Bericht.md`. Jedes Skript enthält
-zuerst das Beispiel aus dem Bericht und denkt es dann weiter.
+Lauffähige Beispiele zu allen Konzepten aus `Ruby-Bericht.md`. Jedes Skript beginnt mit dem
+Beispiel aus dem Bericht und beleuchtet dann die Ideen dahinter genauer.
+
+## Wie die Beispiele zu lesen sind
+
+Die Skripte sind als kommentierter Code gedacht, den man **liest**. Ergebnisse stehen direkt
+als Kommentar hinter dem Ausdruck:
+
+```ruby
+[1, 2, 3].map { |n| n * 2 }   #=> [2, 4, 6]
+```
+
+Fehlerfälle stehen auskommentiert daneben (`# "5" + 5   # TypeError ...`). Beim Ausführen
+gibt ein Skript nur dort etwas aus, wo die Reihenfolge der Abläufe interessant ist
+(Continuations, Fibers, `prepend`, Hooks). Alle `#=>`-Kommentare sind gegen Ruby 4.0 geprüft.
 
 ## Setup
 
-- Ruby **4.0** (getestet mit 4.0.10). Ab Ruby 3.4 laufen fast alle Beispiele; `it` als Blockparameter braucht ≥ 3.4.
+- Ruby **4.0** (getestet mit 4.0.10), keine Gems nötig.
   - Windows: [RubyInstaller](https://rubyinstaller.org/) · macOS/Linux: `rbenv`, `asdf` oder Paketmanager
-- Keine Gems nötig, nur die Standardbibliothek.
 
 ```sh
-ruby -v                                   # Version prüfen
-ruby 02_oo_mixins/vererbung_mixins.rb     # ein einzelnes Beispiel
-ruby run_all.rb                           # alle Beispiele
-ruby run_all.rb 03                        # nur Kapitel 3.2 (Ordner 03_…)
+ruby 04_continuations/callcc.rb    # ein einzelnes Beispiel
+ruby run_all.rb                    # alle Beispiele (prüft, dass alles fehlerfrei läuft)
+ruby run_all.rb 03                 # nur Ordner 03_…
 ```
 
 ## Struktur
 
-| Ordner / Datei | Bericht | Inhalt |
+| Ordner / Datei | Bericht | Was man daran lernt |
 |---|---|---|
 | **01_grundlagen/** | Kap. 2 | |
-| `typsystem.rb` | | alles ist ein Objekt, Operatoren als Methoden, dynamisch und stark typisiert, Duck Typing |
-| `kontrollstrukturen.rb` | | `unless`/`until`, Modifier, `case/when` mit `===`, Pattern Matching (Guards, Find-Pattern, `deconstruct_keys`, `=>`) |
-| `datenstrukturen.rb` | | Array, Hash, Range, Symbol, String, Enumerable (`tally`, `group_by`, `lazy`) |
+| `typsystem.rb` | | alles ist ein Objekt, Operatoren als Methoden, dynamisch, aber stark typisiert, Duck Typing |
+| `kontrollstrukturen.rb` | | `unless`/`until`, `case/when` mit `===`, Pattern Matching (Guards, Find-Pattern, `deconstruct`) |
+| `datenstrukturen.rb` | | Literale, Symbol vs. String, Enumerable-Ketten, `lazy`, `!`-Konvention |
 | **02_oo_mixins/** | Kap. 3.1 | |
-| `vererbung_mixins.rb` | | `Person`/`Student` mit `Comparable` und `Begruessbar`, Lookup Chain, `protected`/`private`, `prepend` für Logging und ein generisches `memoize` |
-| `eigenes_enumerable.rb` | | eigene Collection mit nur `each` → ganze Enumerable-API, unendliche Primzahlen-Collection mit `lazy` |
-| `singleton_klassen.rb` | | Klassen als Objekte, `def s.schrei`, `class << self`, Klassen-Instanzvariablen, `extend`, Test-Stubs |
-| `offene_klassen.rb` | | Monkey Patching (und seine Gefahr), Refinements, eine Zeit-DSL à la `5.minutes` |
+| `vererbung_mixins.rb` | | `Comparable` aus einem `<=>`, Method Lookup Chain, `protected`, `prepend` |
+| `eigenes_enumerable.rb` | | nur `each` schreiben und die ganze Enumerable-API erhalten, interner vs. externer Iterator |
+| `singleton_klassen.rb` | | Klassen als Objekte, Singleton-Methoden, warum es kein «static» gibt, `extend` |
+| `offene_klassen.rb` | | Monkey Patching, seine Gefahr, Refinements als Lösung |
 | **03_metaprogrammierung/** | Kap. 3.2 | |
-| `define_method.rb` | | `attr_accessor` nachgebaut, typisierte Attribute mit Validierung, Methodenfamilien, `define_method` als Closure |
-| `ghost_methods.rb` | | `Roman.XIV` vollständig, Rails-artige `find_by_name_and_stadt`, Dynamic Proxy mit `BasicObject` |
-| `send_und_hooks.rb` | | `send` vs. `public_send`, Kommando-Interpreter, Hooks `inherited` (Plugin-Registry), `included` (Concern-Muster), `method_added` (automatische Zeitmessung) |
-| `pizza_dsl.rb` | | Pizza-DSL aus dem Bericht, erweitert zur Bestell-DSL mit Verschachtelung, Vorlagen, Preisen und Validierung |
+| `define_method.rb` | | `attr_accessor` nachgebaut, Methoden aus Daten, Closure vs. Scope Gate (`def`) |
+| `ghost_methods.rb` | | `Roman.XIV`, Methodenname als Abfrage (`find_by_*`), Dynamic Proxy, Preis von Ghost Methods |
+| `send_und_hooks.rb` | | `send` vs. `public_send`, Hooks `inherited`, `included`, `method_added` |
+| `pizza_dsl.rb` | | DSL mit `instance_eval`, die Kehrseite (anderes `self`), Alternative `yield self` |
 | **04_continuations/** | Kap. 3.3 | |
-| `callcc.rb` | | Schleife per Continuation, Early Exit, `throw/catch` nachgebaut, **Backtracking mit `amb`** (Pythagoras, Logikrätsel à la Prolog) |
-| `fibers.rb` | | Fibonacci-Fiber, `resume`/`yield`-Ablauf, `Enumerator`, Fiber-Pipeline, Mini-Scheduler (kooperatives Multitasking) |
+| `callcc.rb` | | Schleife per Continuation, eigenes `break`, Backtracking mit `amb` (Logikrätsel wie in Prolog) |
+| `fibers.rb` | | Fibonacci-Fiber, Werte in beide Richtungen, Enumerator, kooperatives Multitasking |
 | **05_sigils/** | Kap. 3.4 | |
-| `sigils.rb` | | `@`, `@@`, `$`, Konstanten, Symbole, `defined?`, Falle bei `@@` in Unterklassen, Suffixe `?` `!` `=` |
-| **06_bloecke/** | Kap. 3.5 | |
-| `bloecke.rb` | | `yield`, eigene Kontrollstrukturen (Retry, `while`), Ressourcen-Handling mit `ensure`, Closures, Currying, Proc vs. Lambda, `&`-Umwandlungen, Komposition mit `>>` |
+| `sigils.rb` | | `@`, `@@`, `$`, Konstanten, `defined?`, Falle bei `@@` in Unterklassen, Suffixe `?` `!` `=` |
 
 ## Hinweise
 

@@ -1,85 +1,88 @@
-# Kapitel 3.2 – method_missing & respond_to_missing?: «Ghost Methods»
+# Kapitel 3.2 – method_missing und respond_to_missing?: «Ghost Methods»
 #
-# Ausführen: ruby 03_metaprogrammierung/ghost_methods.rb
+# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
+# Das Skript läuft ohne Fehler: ruby 03_metaprogrammierung/ghost_methods.rb
+#
+# Findet Ruby eine Methode in der ganzen Lookup Chain nicht, ruft es als
+# letzte Rettung method_missing(name, *args) auf. Standardmässig wirft das
+# einen NoMethodError. Überschreibt man method_missing, kann man den Aufruf
+# selbst behandeln. So entstehen Methoden, die nirgends definiert sind.
 
-puts "== 1. Römische Zahlen als Klassenmethoden: Roman.XIV =="
-
+# ---------------------------------------------------------------------------
+# 1. Beispiel aus dem Bericht: Roman.XIV
+# ---------------------------------------------------------------------------
 class Roman
-  WERTE = {"M" => 1000, "D" => 500, "C" => 100, "L" => 50, "X" => 10, "V" => 5, "I" => 1}.freeze
+  WERTE  = {"M" => 1000, "D" => 500, "C" => 100, "L" => 50, "X" => 10, "V" => 5, "I" => 1}
   MUSTER = /\A[MDCLXVI]+\z/
 
   def self.method_missing(name, *args)
-    return super unless name.match?(MUSTER)
-    roman_to_int(name.to_s)                        # «Ghost Method»
+    return super unless name.match?(MUSTER)   # keine römische Zahl? normaler NoMethodError
+    roman_to_int(name.to_s)
   end
 
+  # Gehört immer dazu: Ohne sie behaupten respond_to? und method(), die
+  # Methode gäbe es nicht, obwohl der Aufruf funktioniert.
   def self.respond_to_missing?(name, priv = false) = name.match?(MUSTER) || super
 
-  # Subtraktionsregel: steht ein kleinerer Wert vor einem grösseren, wird er abgezogen (IV = 4)
+  # Steht ein kleinerer Wert vor einem grösseren, wird er abgezogen:
+  # XIV = 10 - 1 + 5 = 14
   def self.roman_to_int(roman)
-    werte = roman.chars.map { WERTE.fetch(it) }
-    werte.each_with_index.sum do |w, i|
+    werte = roman.chars.map { |c| WERTE[c] }
+    werte.each_with_index.sum do |wert, i|
       naechster = werte[i + 1]
-      naechster && naechster > w ? -w : w
+      naechster && naechster > wert ? -wert : wert
     end
   end
 end
 
-puts "Roman.XIV                   #=> #{Roman.XIV}"
-puts "Roman.MCMXCV                #=> #{Roman.MCMXCV}   (Ruby wurde veröffentlicht)"
-puts "Roman.MMXXVI                #=> #{Roman.MMXXVI}"
-puts "Roman.respond_to?(:XLII)    #=> #{Roman.respond_to?(:XLII)}"
-puts "Roman.method(:XLII).call    #=> #{Roman.method(:XLII).call}   (geht nur dank respond_to_missing?)"
-begin
-  Roman.hallo
-rescue NoMethodError => e
-  puts "Roman.hallo                 -> NoMethodError (super!): #{e.message[/undefined method '[^']+'/]}"
-end
+Roman.XIV                    #=> 14
+Roman.MCMXCV                 #=> 1995
+Roman.respond_to?(:XLII)     #=> true     dank respond_to_missing?
+# Roman.hallo                # NoMethodError, weil method_missing super aufruft
 
-puts "\n== 2. Rails-artige Finder: find_by_<feld> und find_all_by_<feld> =="
+# ---------------------------------------------------------------------------
+# 2. Der Methodenname als Abfrage: find_by_<feld> wie in Rails
+# ---------------------------------------------------------------------------
+# Der eigentliche Trick: Der Name selbst trägt Information. method_missing
+# zerlegt ihn mit einem regulären Ausdruck, $1 enthält den Feldnamen.
 
 class Repository
   def initialize(datensaetze) = @datensaetze = datensaetze
 
   def method_missing(name, *args)
-    case name.to_s
-    when /\Afind_by_(\w+)\z/     then @datensaetze.find { passt?(it, $1, args) }
-    when /\Afind_all_by_(\w+)\z/ then @datensaetze.select { passt?(it, $1, args) }
-    else super
-    end
+    return super unless name.to_s =~ /\Afind_by_(\w+)\z/
+    feld = $1.to_sym                           # find_by_stadt → :stadt
+    @datensaetze.find { |d| d[feld] == args.first }
   end
 
-  def respond_to_missing?(name, priv = false)
-    name.to_s.match?(/\Afind_(all_)?by_\w+\z/) || super
-  end
-
-  private
-
-  # find_by_name_and_stadt("Ada", "Luzern") -> Felder [name, stadt]
-  def passt?(datensatz, felder, werte)
-    felder.split("_and_").zip(werte).all? { |feld, wert| datensatz[feld.to_sym] == wert }
-  end
+  def respond_to_missing?(name, priv = false) = name.start_with?("find_by_") || super
 end
 
 leute = Repository.new([
-  {name: "Ada",  stadt: "Luzern", rolle: :dev},
-  {name: "Bob",  stadt: "Zug",    rolle: :ops},
-  {name: "Cleo", stadt: "Luzern", rolle: :ops}
+  {name: "Ada", stadt: "Luzern"},
+  {name: "Bob", stadt: "Zug"}
 ])
 
-p leute.find_by_name("Bob")
-p leute.find_all_by_stadt("Luzern").map { it[:name] }
-p leute.find_by_stadt_and_rolle("Luzern", :ops)
-p leute.respond_to?(:find_by_irgendwas)
+leute.find_by_name("Bob")    #=> {name: "Bob", stadt: "Zug"}
+leute.find_by_stadt("Luzern")   #=> {name: "Ada", stadt: "Luzern"}
 
-puts "\n== 3. Dynamic Proxy: alle Aufrufe abfangen und weiterleiten =="
+# ---------------------------------------------------------------------------
+# 3. Dynamic Proxy: alle Aufrufe abfangen und weiterleiten
+# ---------------------------------------------------------------------------
+# Ein Proxy hat (fast) keine eigenen Methoden. Darum landet jeder Aufruf in
+# method_missing und kann dort protokolliert, geprüft oder weitergeleitet
+# werden. BasicObject ist die leerste Klasse in Ruby, sie hat nicht einmal
+# inspect oder class, die sonst «im Weg» wären.
 
-class Protokollierer < BasicObject            # BasicObject: fast keine eigenen Methoden
-  def initialize(ziel) = (@ziel, @log = ziel, [])
+class Protokollierer < BasicObject
+  def initialize(ziel)
+    @ziel = ziel
+    @log = []
+  end
 
   def method_missing(name, *args, &block)
-    @log << "#{name}(#{args.map(&:inspect).join(", ")})"
-    @ziel.__send__(name, *args, &block)
+    @log << name
+    @ziel.__send__(name, *args, &block)        # an das echte Objekt weiterreichen
   end
 
   def respond_to_missing?(name, priv = false) = @ziel.respond_to?(name, priv)
@@ -88,13 +91,15 @@ class Protokollierer < BasicObject            # BasicObject: fast keine eigenen 
 end
 
 liste = Protokollierer.new([])
-liste << 3 << 1
-liste.push(2)
+liste.push(3)
+liste.push(1)
 liste.sort!
-::Kernel.puts "Inhalt: #{liste.inspect}"     # auch inspect wird weitergeleitet!
-::Kernel.puts "Log:    #{liste.__log.inspect}"
+liste.__log                  #=> [:push, :push, :sort!]
 
-puts "\n== 4. Ghost Methods vs. define_method: der Preis =="
-puts "Roman.methods.include?(:XIV) #=> #{Roman.methods.include?(:XIV)}"
-puts "→ Ghost Methods sind unsichtbar für Introspektion, IDE und Autovervollständigung,"
-puts "  und jeder Aufruf geht zuerst die ganze Lookup Chain durch (langsamer)."
+# ---------------------------------------------------------------------------
+# 4. Der Preis von Ghost Methods
+# ---------------------------------------------------------------------------
+# Ghost Methods existieren nicht wirklich: Introspektion, IDE und
+# Autovervollständigung kennen sie nicht, und jeder Aufruf durchsucht zuerst
+# die ganze Lookup Chain, bevor method_missing drankommt.
+Roman.methods.include?(:XIV) #=> false

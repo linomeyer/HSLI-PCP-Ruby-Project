@@ -1,59 +1,73 @@
 # Kapitel 2 – Datenstrukturen: Array, Hash, Range, Symbol, String und Enumerable
 #
-# Ausführen: ruby 01_grundlagen/datenstrukturen.rb
+# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
+# Das Skript läuft ohne Fehler: ruby 01_grundlagen/datenstrukturen.rb
 
-puts "== Literale direkt in der Sprache =="
+# ---------------------------------------------------------------------------
+# 1. Literale: die wichtigsten Collections sind in die Sprache eingebaut
+# ---------------------------------------------------------------------------
+
 zahlen = [1, 2, 3, 4, 5, 6]
-person = {name: "Ada", alter: 36}               # Symbol-Keys
-bereich = 1..10                                 # inklusive 10
-halb    = 1...10                                # exklusive 10
-woerter = %w[apfel birne kirsche]               # Array von Strings
-p zahlen, person, bereich.to_a, halb.last(2), woerter
+mixed_array = [1, 2, 3, "x", 5, 6]           # Array: dynamische Liste, Typen dürfen gemischt sein
+person = {name: "Ada", alter: 36}     # Hash mit Symbol-Keys, kurz für {:name => "Ada", ...}
 
-puts "\n== Hash behält die Einfügereihenfolge =="
-h = {}
-h[:z] = 1; h[:a] = 2; h[:m] = 3
-p h.keys                                        #=> [:z, :a, :m]
+(1..5).to_a                  #=> [1, 2, 3, 4, 5]   .. schliesst das Ende ein
+(1...5).to_a                 #=> [1, 2, 3, 4]      ... schliesst das Ende aus
 
-puts "\n== Symbol vs. String =="
-puts ":name.equal?(:name)   #=> #{:name.equal?(:name)}     (immer dasselbe Objekt)"
-puts "String.new('x').equal?(String.new('x')) #=> #{String.new("x").equal?(String.new("x"))}"
+mixed_array[-1]                   #=> 6                 negative Indizes zählen von hinten
+mixed_array[1..3]                 #=> [2, 3, "x"]         eine Range als Index liefert ein Teilstück
+person[:name]                #=> "Ada"
+person[:email]               #=> nil               fehlender Key: nil statt Exception
 
-puts "\n== Enumerable: über 50 Methoden für jede Collection =="
-puts "Beispiel aus dem Bericht:"
-puts "  [1, 2, 3, 4, 5, 6].select(&:even?).map { |n| n * n }.sum #=> #{zahlen.select(&:even?).map { |n| n * n }.sum}"
+# Anders als HashMap in Java behält ein Hash die Einfügereihenfolge:
+h = {z: 1, a: 2}
+h[:m] = 3
+h.keys                       #=> [:z, :a, :m]
 
-puts "\nWeitere Beispiele:"
-puts "  partition(&:odd?)    #=> #{zahlen.partition(&:odd?).inspect}"
-puts "  each_slice(2)        #=> #{zahlen.each_slice(2).to_a.inspect}"
-puts "  each_cons(3).first 2 #=> #{zahlen.each_cons(3).first(2).inspect}"
-puts "  reduce(:*)           #=> #{zahlen.reduce(:*)}"
-puts "  minmax               #=> #{zahlen.minmax.inspect}"
-puts "  zip(woerter)         #=> #{zahlen.zip(woerter).first(3).inspect}"
-puts "  sum / count          #=> Ø #{zahlen.sum.fdiv(zahlen.count)}"
+# ---------------------------------------------------------------------------
+# 2. Symbol vs. String
+# ---------------------------------------------------------------------------
+# Ein Symbol (:name) ist ein unveränderlicher Name. Jedes :name im ganzen
+# Programm ist dasselbe Objekt. Ein String ist hingegen jedes Mal ein neues Objekt.
 
-text = "der hund und der kater und die maus"
-puts "\nWorthäufigkeit mit tally:"
-p text.split.tally.sort_by { |_, n| -n }.first(3)
+:name.equal?(:name)                             #=> true
+"Ada".equal?("Ada")                             #=> false
 
-puts "\ngroup_by und transform_values:"
-leute = [
-  {name: "Ada", abteilung: :dev},
-  {name: "Bob", abteilung: :ops},
-  {name: "Cleo", abteilung: :dev}
-]
-p leute.group_by { it[:abteilung] }.transform_values { |l| l.map { it[:name] } }
-# `it` ist (seit Ruby 3.4) der implizite Blockparameter
+# ---------------------------------------------------------------------------
+# 3. Enumerable: über 50 Methoden für jede Collection
+# ---------------------------------------------------------------------------
+# Statt for-Schleifen verkettet man Methoden. Jede bekommt einen Block
+# { |n| ... }: eine kleine anonyme Funktion, die für jedes Element n aufgerufen wird.
 
-puts "\n== Ranges sind mehr als Zahlenfolgen =="
-p ("a".."e").to_a
-p (1..20).step(5).to_a
-puts "(1..).lazy: unendliche Range, nur das Nötige wird berechnet"
-p (1..).lazy.map { it * it }.select(&:even?).first(5)
+# Beispiel aus dem Bericht in drei Schritten: Quadrate der geraden Zahlen summieren.
+gerade   = zahlen.select { |n| n.even? }   #=> [2, 4, 6]      select filtert
+quadrate = gerade.map { |n| n * n }        #=> [4, 16, 36]    map wandelt jedes Element um
+quadrate.sum                                     #=> 56             sum fasst zusammen
 
-puts "\n== Strings sind veränderbar (ausser eingefroren) =="
-s = +"Hallo"            # unary + liefert eine veränderbare Kopie
-s << ", Welt"
+# Dasselbe kann auf einer Zeile als Kette gemacht werden. (`&:even?` ist die Kurzform für { |n| n.even? })
+zahlen.select(&:even?).map { |n| n * n }.sum   #=> 56
+
+# Einige weitere, die zeigen, wie viel man ohne Schleife ausdrücken kann:
+zahlen.partition(&:odd?)     #=> [[1, 3, 5], [2, 4, 6]]     teilt in «true» und «false»
+zahlen.each_slice(2).to_a    #=> [[1, 2], [3, 4], [5, 6]]   Päckchen zu je 2
+zahlen.reduce(:*)            #=> 720                         1 * 2 * 3 * 4 * 5 * 6
+"der hund und der kater".split.tally   #=> {"der" => 2, "hund" => 1, "und" => 1, "kater" => 1}
+
+# ---------------------------------------------------------------------------
+# 4. lazy: mit unendlichen Ranges arbeiten
+# ---------------------------------------------------------------------------
+# (1..) hat kein Ende. Ohne lazy würde map ewig laufen. Mit lazy wird jedes
+# Element einzeln durch die ganze Kette geschickt, und zwar nur so lange,
+# bis first(5) genug Ergebnisse hat.
+(1..).lazy.map { |n| n * n }.select(&:even?).first(5)   #=> [4, 16, 36, 64, 100]
+
+# ---------------------------------------------------------------------------
+# 5. Strings sind veränderbar: Methoden mit und ohne !
+# ---------------------------------------------------------------------------
+# Konvention: Die Variante mit ! verändert das Objekt selbst, die ohne !
+# liefert eine veränderte Kopie und lässt das Original in Ruhe.
+s = String.new("Hallo")
+s.upcase                     #=> "HALLO"          Kopie
+s                            #=> "Hallo"          s ist unverändert
 s.upcase!
-p s
-p "Ruby".chars, "Ruby".reverse, "ruby " * 3
+s                            #=> "HALLO"          jetzt ist s selbst verändert
