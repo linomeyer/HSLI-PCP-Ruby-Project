@@ -4,36 +4,12 @@
 # Das Skript läuft ohne Fehler: ruby 03_metaprogrammierung/define_method.rb
 
 # ---------------------------------------------------------------------------
-# 1. attr_accessor selbst nachbauen
+# 1. Methodenfamilien aus Daten erzeugen
 # ---------------------------------------------------------------------------
-# attr_accessor ist kein Schlüsselwort, sondern eine ganz normale Methode der
-# Klasse Module. Weil der Klassenkörper ausführbarer Code ist, läuft sie beim
-# Laden der Klasse und erzeugt Getter und Setter. Mit define_method geht das
-# genauso:
-#   define_method(name) { ... }        erzeugt eine Methode mit diesem Namen
-#   instance_variable_get("@marke")    liest eine Instanzvariable über ihren Namen
-
-class Module
-  def mein_attr_accessor(*namen)
-    namen.each do |name|
-      define_method(name) { instance_variable_get("@#{name}") }
-      define_method("#{name}=") { |wert| instance_variable_set("@#{name}", wert) }
-    end
-  end
-end
-
-class Auto
-  mein_attr_accessor :marke, :ps       # ein normaler Methodenaufruf im Klassenkörper
-end
-
-auto = Auto.new
-auto.marke = "VW"
-auto.marke                   #=> "VW"
-Auto.instance_methods(false).sort   #=> [:marke, :marke=, :ps, :ps=]
-
-# ---------------------------------------------------------------------------
-# 2. Methodenfamilien aus Daten erzeugen
-# ---------------------------------------------------------------------------
+# define_method(name) { ... } erzeugt eine Methode mit diesem Namen, der Block
+# wird ihr Körper. Weil der Klassenkörper ausführbarer Code ist, kann man das
+# in einer Schleife tun. (So funktioniert übrigens auch attr_accessor.)
+#
 # Für jede Farbe entstehen zwei Methoden: rot? und schalte_auf_rot! usw.
 # Kommt eine Farbe dazu, ergänzt man nur das Array, nicht den Code.
 
@@ -54,7 +30,7 @@ ampel.gruen?                 #=> true
 ampel.rot?                   #=> false
 
 # ---------------------------------------------------------------------------
-# 3. Warum das nur mit define_method geht und nicht mit def
+# 2. Warum das nur mit define_method geht und nicht mit def
 # ---------------------------------------------------------------------------
 # Oben benutzt der Methodenkörper die Variable `farbe` aus der each-Schleife.
 # Das klappt, weil der Block von define_method eine Closure ist: Er merkt sich

@@ -41,7 +41,7 @@ ruby run_all.rb 03                 # nur Ordner 03_…
 | `singleton_klassen.rb` | | Klassen als Objekte, Singleton-Methoden, warum es kein «static» gibt, `extend` |
 | `offene_klassen.rb` | | Monkey Patching, seine Gefahr, Refinements als Lösung |
 | **03_metaprogrammierung/** | Kap. 3.2 | |
-| `define_method.rb` | | `attr_accessor` nachgebaut, Methoden aus Daten, Closure vs. Scope Gate (`def`) |
+| `define_method.rb` | | Methodenfamilien aus Daten erzeugen, Closure vs. Scope Gate (`def`) |
 | `ghost_methods.rb` | | `Roman.XIV`, Methodenname als Abfrage (`find_by_*`), Dynamic Proxy, Preis von Ghost Methods |
 | `send_und_hooks.rb` | | `send` vs. `public_send`, Hooks `inherited`, `included`, `method_added` |
 | `pizza_dsl.rb` | | DSL mit `instance_eval`, die Kehrseite (anderes `self`), Alternative `yield self` |

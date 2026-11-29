@@ -75,7 +75,7 @@ Die Liste `ancestors` zeigt die **Method Lookup Chain**: Module werden in die Ve
 
 In Ruby ist Code, der Code schreibt, Alltag. Weil Klassendefinitionen **ausführbarer Code** sind, können zur Laufzeit Methoden erzeugt, abgefangen und aufgerufen werden:
 
-- **`define_method`** erzeugt Methoden dynamisch, z.B. Getter/Setter für eine Liste von Feldnamen (so funktioniert auch `attr_accessor`).
+- **`define_method`** erzeugt Methoden dynamisch, z.B. eine ganze Methodenfamilie aus einer Liste von Namen (`rot?`, `gelb?`, `gruen?`). So funktioniert auch `attr_accessor`.
 - **`method_missing`** fängt Aufrufe nicht existierender Methoden ab. Das ist die Basis für «Ghost Methods» wie Rails' `find_by_name`. Dazu gehört immer `respond_to_missing?`.
 - **`send`** ruft Methoden über ihren Namen auf (`3.send(:+, 4) #=> 7`), `instance_variable_get/set` greift auf den inneren Zustand zu.
 - **Hooks** wie `included`, `inherited` oder `method_added` reagieren auf Ereignisse im Klassenmodell.
