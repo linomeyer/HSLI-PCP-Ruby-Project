@@ -1,66 +1,71 @@
 # Kapitel 3.3 – Continuations mit callcc: «der Rest der Berechnung» als Objekt
-#
-# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
-# Ausführen: ruby 04_continuations/callcc.rb   (Abschnitt 1 gibt etwas aus)
-# Ruby warnt beim require: "callcc is obsolete; use Fiber instead". Das ist so gewollt.
 
 require "continuation"
 
+# Vorstellung: eine Continuation ist wie ein Save in einem Game.
+#
+#   callcc { |c| ... }   legt einen Save an: c steht für «genau hier,
+#                        an der Stelle, wo callcc seinen Wert zurückgibt»
+#   c.call(x)            lädt den Speicherpunkt: das Programm springt dorthin
+#                        zurück, und callcc gibt diesmal x zurück
+#
+# Wichtig: Gespeichert wird nur, WO man im Programm ist (inkl. Call-Stack),
+# nicht, WAS in den Variablen steht. Variablen behalten beim Zurückspringen
+# ihren aktuellen Wert.
+
 # ---------------------------------------------------------------------------
-# 1. Beispiel aus dem Bericht: Schleife ohne Schleife
+# 1. callcc ist ein Ausdruck mit Rückgabewert
 # ---------------------------------------------------------------------------
-# callcc { |c| ... } übergibt dem Block die aktuelle Continuation c: ein
-# Objekt, das für «alles, was nach callcc noch passiert» steht. Ruft man
-# später k.call auf, springt das Programm genau hinter callcc zurück und
-# läuft von dort weiter, inklusive Call-Stack. Lokale Variablen behalten
-# dabei ihren aktuellen Wert, darum zählt zaehler weiter hoch.
+# Ohne Sprung verhält sich callcc wie jede andere Methode mit Blcok: Es liefert einfach den Wert des Blocks
+
+callcc { |c| :blockwert } #=> :blockwert
+
+# Ruft der Block c.call(x) auf, bricht er sofort ab, und callcc liefert x.
+# Wie ein return aus dem Block.
+
+callcc { |c| c.call(:sprung); :nie_erreicht } #=> :sprung
+
+# ---------------------------------------------------------------------------
+# 2. Beispiel aus dem Bericht: später zurückspringen
+# ---------------------------------------------------------------------------
+# Spannend wird es, wenn man die Continuation aus dem Block HERAUSgibt und
+# erst aufruft, nachdem callcc längst fertig ist. Dann kehrt callcc ein
+# zweites Mal zurück, und alles danach läuft nochmals.
+#
+# Läuft hier wie ein goto ab:
+# k als save auf Z:39 -> zähler geht 1 hoch und wird ausgegeben
+# -> wenn zähler kleiner 3 spring zurück zu k (Z:39) -> zähler geht 1 hoch...
 
 zaehler = 0
-k = callcc { |c| c }         # Continuation einfangen: k zeigt auf «hier»
+k = callcc { |c| c } # save anlegen und als k mitnehmen
 zaehler += 1
-puts "Durchlauf #{zaehler}"  # gibt aus: Durchlauf 1, Durchlauf 2, Durchlauf 3
-k.call(k) if zaehler < 3     # zurückspringen hinter callcc
-
-# Warum k.call(k)? Nach dem Sprung liefert callcc das Argument von call.
-# Die Zuweisung `k = callcc ...` wird also erneut ausgeführt, diesmal mit
-# diesem Argument. Mit k.call ohne Argument wäre k danach nil.
-
-# ---------------------------------------------------------------------------
-# 2. Rückgabewert von callcc
-# ---------------------------------------------------------------------------
-# Endet der Block normal, liefert callcc den Wert des Blocks. Ruft der Block
-# die Continuation auf, bricht er sofort ab, und callcc liefert das Argument.
-
-callcc { |c| :blockwert }                       #=> :blockwert
-callcc { |c| c.call(:sprung); :nie_erreicht }   #=> :sprung
+puts "Durchlauf #{zaehler}"
+k.call(k) if zaehler < 3 # save laden
 
 # ---------------------------------------------------------------------------
 # 3. Kontrollfluss selbst bauen: ein eigenes «break»
 # ---------------------------------------------------------------------------
 # Mit Continuations lassen sich Sprachkonstrukte wie break, return oder
-# Exceptions als gewöhnliche Funktionen nachbauen. Hier springt raus.call(x)
+# Exceptions als normale Funktionen nachbauen. Hier springt raus.call(x)
 # aus der each-Schleife direkt ans Ende von callcc, und callcc liefert x.
 
 def finde_erstes(collection)
   callcc do |raus|
     collection.each { |x| raus.call(x) if yield(x) }
-    nil                                          # nichts gefunden
+    nil # nichts gefunden
   end
 end
 
-finde_erstes([3, 8, 12, 5]) { |x| x > 7 }       #=> 8
+finde_erstes([3, 8, 12, 5]) { |x| x > 7 } #=> 8
 
 # ---------------------------------------------------------------------------
-# 4. Backtracking mit dem amb-Operator (wie in Prolog)
+# 4. Backtracking wie in Prolog
 # ---------------------------------------------------------------------------
-# Hier zeigt sich, was Continuations können, was break & Co. nicht können:
-# Man kann auch in eine Berechnung ZURÜCKspringen, die schon weitergelaufen ist.
-#
-# waehle(1, 2, 3) gibt zuerst 1 zurück, merkt sich aber per Continuation die
-# Stelle. Scheitert später eine Bedingung (pruefe!), springt das Programm zur
+# waehle(1, 2, 3) gibt zuerst 1 zurück, merkt sich aber mit der Continuation die
+# Stelle. Scheitert später eine Bedingung (pruefe), springt das Programm zur
 # letzten Wahl zurück und probiert dort den nächsten Wert. Sind alle Werte
-# durch, geht es eine Wahl weiter nach oben. Das ist genau die Tiefensuche,
-# mit der Prolog Lösungen sucht.
+# durch, geht es eine Wahl weiter nach oben.
+# Das ist wie die Tiefensuche, mit der Prolog Lösungen sucht.
 
 class Amb
   def initialize = @rueckspruenge = []
@@ -68,16 +73,16 @@ class Amb
   def waehle(*optionen)
     optionen.each do |option|
       callcc do |naechste_option|
-        @rueckspruenge << naechste_option    # bei Misserfolg: hierher zurück
+        @rueckspruenge << naechste_option # bei fail: hierher zurück
         return option
       end
     end
-    scheitere!                               # alle Optionen erschöpft
+    failed # alle Optionen erschöpft
   end
 
-  def pruefe!(bedingung) = bedingung || scheitere!
+  def pruefe(bedingung) = bedingung || failed
 
-  def scheitere!
+  def failed
     raise "keine Lösung" if @rueckspruenge.empty?
     @rueckspruenge.pop.call
   end
@@ -87,17 +92,17 @@ end
 # einem anderen Stock. Der Code liest sich fast wie die Aufgabenstellung, die
 # Suche nach der Lösung übernimmt amb.
 
-amb  = Amb.new
-ada  = amb.waehle(1, 2, 3, 4)
-bob  = amb.waehle(1, 2, 3, 4)
+amb = Amb.new
+ada = amb.waehle(1, 2, 3, 4)
+bob = amb.waehle(1, 2, 3, 4)
 cleo = amb.waehle(1, 2, 3, 4)
-dan  = amb.waehle(1, 2, 3, 4)
+dan = amb.waehle(1, 2, 3, 4)
 
-amb.pruefe!([ada, bob, cleo, dan].uniq.size == 4)   # alle in verschiedenen Stockwerken
-amb.pruefe!(ada != 4)                               # Ada wohnt nicht ganz oben
-amb.pruefe!(bob != 1)                               # Bob wohnt nicht ganz unten
-amb.pruefe!(cleo != 1 && cleo != 4)                 # Cleo wohnt weder oben noch unten
-amb.pruefe!(dan > bob)                              # Dan wohnt höher als Bob
-amb.pruefe!((cleo - ada).abs != 1)                  # Cleo wohnt nicht direkt neben Ada
+amb.pruefe([ada, bob, cleo, dan].uniq.size == 4) # alle in verschiedenen Stockwerken
+amb.pruefe(ada != 4) # Ada wohnt nicht ganz oben
+amb.pruefe(bob != 1) # Bob wohnt nicht ganz unten
+amb.pruefe(cleo != 1 && cleo != 4) # Cleo wohnt weder oben noch unten
+amb.pruefe(dan > bob) # Dan wohnt höher als Bob
+amb.pruefe((cleo - ada).abs != 1) # Cleo wohnt nicht direkt neben Ada
 
-[ada, bob, cleo, dan]        #=> [1, 2, 3, 4]
+[ada, bob, cleo, dan] #=> [1, 2, 3, 4]

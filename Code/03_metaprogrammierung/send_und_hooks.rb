@@ -1,16 +1,12 @@
 # Kapitel 3.2 – send und Hooks (inherited, included, method_added)
-#
-# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
-# Ausführen: ruby 03_metaprogrammierung/send_und_hooks.rb   (nur Abschnitt 5 gibt etwas aus)
 
 # ---------------------------------------------------------------------------
 # 1. send: Methoden über ihren Namen aufrufen
 # ---------------------------------------------------------------------------
-# Der Methodenname kann zur Laufzeit feststehen, z.B. aus einer Benutzereingabe.
 
-3.send(:+, 4)                #=> 7
+3.send(:+, 4) #=> 7
 operation = :upcase
-"ruby".send(operation)       #=> "RUBY"
+"ruby".send(operation) #=> "RUBY"
 
 # send ignoriert sogar private. public_send respektiert die Sichtbarkeit und
 # ist darum die sichere Wahl, wenn der Name von aussen kommt.
@@ -21,15 +17,15 @@ class Tresor
 end
 
 tresor = Tresor.new
-tresor.send(:oeffnen)        #=> "Inhalt: 42"
+tresor.send(:oeffnen) #=> "Inhalt: 42"
 # tresor.public_send(:oeffnen)   # NoMethodError: private method 'oeffnen' called
 
 # Auch Instanzvariablen sind von aussen erreichbar. Kapselung ist in Ruby
-# also eine Abmachung, keine Sicherheitsgrenze.
-tresor.instance_variable_get(:@geheimnis)   #=> 42
+# also eine Abmachung und keine fixe Grenze
+tresor.instance_variable_get(:@geheimnis) #=> 42
 
 # ---------------------------------------------------------------------------
-# 2. Hooks: Ruby meldet Ereignisse im Klassenmodell
+# 2. Hooks: Ruby meldet Ereignisse
 # ---------------------------------------------------------------------------
 # Hooks sind normale Methoden, die Ruby automatisch aufruft, wenn etwas mit
 # einer Klasse oder einem Modul passiert:
@@ -55,12 +51,13 @@ class Exporter
 end
 
 class CsvExporter < Exporter; end
+
 class JsonExporter < Exporter; end
 
-Exporter.alle                #=> [CsvExporter, JsonExporter]
+Exporter.alle #=> [CsvExporter, JsonExporter]
 
 # ---------------------------------------------------------------------------
-# 4. included: Instanz- UND Klassenmethoden aus einem Modul
+# 4. included: Instanz- und Klassenmethoden aus einem Modul
 # ---------------------------------------------------------------------------
 # include liefert nur Instanzmethoden. Soll ein Modul auch Klassenmethoden
 # mitbringen (wie hier `pflichtfelder`), erweitert es die Klasse im Hook
@@ -73,23 +70,26 @@ module Pflichtfelder
     klasse.extend(KlassenMethoden)
   end
 
+  # diese werden als Klassenmethoden "static" included
   module KlassenMethoden
     def pflichtfelder(*felder) = @pflichtfelder = felder
+
     def pflicht = @pflichtfelder
   end
 
-  def fehlend = self.class.pflicht.select { |feld| send(feld).nil? }
+  # diese wird als Instanzmethode included
+  def fehlend = self.class.pflicht.select { |feld| send(feld).nil? } # send(feld) -> ruf getter von feld auf
 end
 
 class Benutzer
   include Pflichtfelder
   attr_accessor :name, :email
-  pflichtfelder :name, :email          # Klassenmethode aus dem Modul
+  pflichtfelder :name, :email # Klassenmethode aus dem Modul
 end
 
-benutzer = Benutzer.new
+benutzer = Benutzer.new # neuer Benutzer kennt Pflichtfelder noch, da auf Singleton-Klasse (static)
 benutzer.name = "Ada"
-benutzer.fehlend             #=> [:email]
+benutzer.fehlend #=> [:email]
 
 # ---------------------------------------------------------------------------
 # 5. method_added: auf neue Methoden reagieren
@@ -102,7 +102,15 @@ benutzer.fehlend             #=> [:email]
 module Protokolliert
   def method_added(name)
     super
-    @wrapper ||= Module.new.tap { |m| prepend m }
+
+    # Beim ersten mal: neues anonymes Modul erzeugen und vor die Klasse hängen.
+    # self ist hier die Klasse (Rechner), prepend also = Rechner.prepend(...).
+    unless @wrapper
+      @wrapper = Module.new
+      prepend @wrapper
+    end
+
+    # Gleichnamige Methode im Wrapper: Ausgabe, dann mit super Original aufrufen.
     @wrapper.define_method(name) do |*args|
       puts "→ #{name}(#{args.join(", ")})"
       super(*args)
@@ -114,8 +122,9 @@ class Rechner
   extend Protokolliert
 
   def plus(a, b) = a + b
+
   def mal(a, b) = a * b
 end
 
-Rechner.new.plus(3, 4)       #=> 7    gibt aus: → plus(3, 4)
-Rechner.new.mal(6, 7)        #=> 42   gibt aus: → mal(6, 7)
+Rechner.new.plus(3, 4) #=> 7    und Ausgabe: → plus(3, 4)
+Rechner.new.mal(6, 7) #=> 42   und Ausgabe: → mal(6, 7)

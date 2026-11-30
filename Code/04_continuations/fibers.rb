@@ -1,15 +1,11 @@
 # Kapitel 3.3 – Fibers: der moderne Ersatz für Continuations
 #
-# Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
-# Ausführen: ruby 04_continuations/fibers.rb   (Abschnitte 2 und 4 geben etwas aus,
-# weil man dort die Reihenfolge der Abläufe sehen soll)
-#
 # Eine Fiber ist ein Stück Code, das man pausieren und später fortsetzen kann:
 #   fiber.resume    startet die Fiber bzw. setzt sie fort
 #   Fiber.yield x   pausiert die Fiber und gibt x an den Aufrufer von resume
 # Anders als bei einer Continuation kann man an eine Stelle nur einmal
 # zurückkehren («einmal verwendbare Continuation»). Dafür ist sie viel
-# einfacher zu verstehen und effizienter.
+# einfacher zu verstehen.
 
 # ---------------------------------------------------------------------------
 # 1. Beispiel aus dem Bericht: Fibonacci-Generator
@@ -20,13 +16,13 @@
 fib = Fiber.new do
   a, b = 0, 1
   loop do
-    Fiber.yield a            # Wert abliefern und pausieren
-    a, b = b, a + b          # läuft erst beim nächsten resume weiter
+    Fiber.yield a # Wert abliefern und pausieren
+    a, b = b, a + b # läuft erst beim nächsten resume weiter
   end
 end
 
-6.times.map { fib.resume }   #=> [0, 1, 1, 2, 3, 5]
-fib.resume                   #=> 8    die Fiber macht dort weiter, wo sie war
+6.times.map { fib.resume } #=> [0, 1, 1, 2, 3, 5]
+fib.resume #=> 8    die Fiber macht dort weiter, wo sie war
 
 # ---------------------------------------------------------------------------
 # 2. Werte fliessen in beide Richtungen
@@ -39,12 +35,12 @@ f = Fiber.new do |start|
   puts "  [Fiber] gestartet mit #{start}"
   antwort = Fiber.yield :erster_halt
   puts "  [Fiber] bekam #{antwort}"
-  :fertig                    # der letzte Wert ist das Ergebnis des letzten resume
+  :fertig # der letzte Wert ist das Ergebnis des letzten resume
 end
 
 puts "[Main] erhält #{f.resume(:los)}"
 puts "[Main] erhält #{f.resume(:hallo)}"
-f.alive?                     #=> false
+f.alive? #=> false
 # f.resume                   # FiberError: attempt to resume a terminated fiber
 
 # ---------------------------------------------------------------------------
@@ -61,16 +57,16 @@ fibonacci = Enumerator.new do |y|
   end
 end
 
-fibonacci.take(8)                       #=> [0, 1, 1, 2, 3, 5, 8, 13]
-fibonacci.lazy.select(&:odd?).first(4)  #=> [1, 1, 3, 5]
+fibonacci.take(8) #=> [0, 1, 1, 2, 3, 5, 8, 13]
+fibonacci.lazy.select(&:odd?).first(4) #=> [1, 1, 3, 5]
 
 # Externe Iteration mit next: So lassen sich zwei Collections im Gleichschritt
 # durchlaufen, was mit internen Iteratoren (each) nicht geht.
 farben = %w[rot gruen blau].each
 zahlen = [1, 2, 3].each
 paare = []
-loop { paare << [farben.next, zahlen.next] }   # loop endet, wenn next nichts mehr hat
-paare                                          #=> [["rot", 1], ["gruen", 2], ["blau", 3]]
+loop { paare << [farben.next, zahlen.next] } # loop endet, wenn next nichts mehr hat
+paare #=> [["rot", 1], ["gruen", 2], ["blau", 3]]
 
 # ---------------------------------------------------------------------------
 # 4. Kooperatives Multitasking
@@ -83,7 +79,7 @@ paare                                          #=> [["rot", 1], ["gruen", 2], ["
 
 aufgaben = {
   "Download" => Fiber.new { 3.times { |i| Fiber.yield "#{(i + 1) * 33}%" } },
-  "Rechnen"  => Fiber.new { 2.times { |i| Fiber.yield "Schritt #{i + 1}" } }
+  "Rechnen" => Fiber.new { 2.times { |i| Fiber.yield "Schritt #{i + 1}" } }
 }
 
 until aufgaben.empty?

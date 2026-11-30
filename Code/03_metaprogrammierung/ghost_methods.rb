@@ -1,9 +1,8 @@
 # Kapitel 3.2 – method_missing und respond_to_missing?: «Ghost Methods»
 #
-# Findet Ruby eine Methode in der ganzen Lookup Chain nicht, ruft es als
-# letzte Rettung method_missing(name, *args) auf. Standardmässig wirft das
-# einen NoMethodError. Überschreibt man method_missing, kann man den Aufruf
-# selbst behandeln. So entstehen Methoden, die nirgends definiert sind.
+# Findet Ruby eine Methode in der ganzen Lookup Chain nicht, ruft es method_missing(name, *args) auf.
+# Normalerweise wirft das einen NoMethodError. Überschreibt man method_missing, kann man den Aufruf
+# selbst behandeln und eigentlich Methoden verwenden die nirgends definiert sind.
 
 # ---------------------------------------------------------------------------
 # 1. Beispiel aus dem Bericht: Roman.XIV
@@ -64,7 +63,7 @@ leute.find_by_name("Bob") #=> {name: "Bob", stadt: "Zug"}
 leute.find_by_stadt("Luzern") #=> {name: "Ada", stadt: "Luzern"}
 
 # ---------------------------------------------------------------------------
-# 3. Der Preis von Ghost Methods
+# 3. Problem mit Ghost Methods
 # ---------------------------------------------------------------------------
 # Ghost Methods existieren nur so halb: introspection, IDE und
 # auto complete kennen sie nicht, und jeder Aufruf durchsucht zuerst
