@@ -23,7 +23,7 @@ Integer.class #=> Class
 # ---------------------------------------------------------------------------
 # `3 + 4` ist nur eine schönere Schreibweise für den Methodenaufruf `3.+(4)`:
 # Das Objekt 3 bekommt die Nachricht «+» mit dem Argument 4.
-# Darum kann jede Klasse Operatoren selbst definieren (siehe: 02_oo_mixins).
+# Darum kann jede Klasse Operatoren selbst definieren (siehe: 03_oo_mixins).
 
 3 + 4 #=> 7
 3.+(4) #=> 7

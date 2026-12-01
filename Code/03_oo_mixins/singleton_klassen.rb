@@ -1,4 +1,4 @@
-# Kapitel 3.1 – Meta-Klassen: Klassen sind Objekte, jedes Objekt hat eine Singleton-Klasse
+# Kapitel 3.2 – Meta-Klassen: Klassen sind Objekte, jedes Objekt hat eine Singleton-Klasse
 
 # ---------------------------------------------------------------------------
 # 1. Klassen sind Objekte

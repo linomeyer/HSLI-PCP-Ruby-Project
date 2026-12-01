@@ -1,4 +1,4 @@
-# Kapitel 3.1 – Vererbung, Mixins und die Method Lookup Chain
+# Kapitel 3.2 – Vererbung, Mixins und die Method Lookup Chain
 
 # ---------------------------------------------------------------------------
 # 1. Beispiel aus dem Bericht: Einfachvererbung + zwei Mixins

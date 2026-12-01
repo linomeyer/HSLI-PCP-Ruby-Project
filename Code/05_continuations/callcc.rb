@@ -1,4 +1,5 @@
-# Kapitel 3.3 – Continuations mit callcc: «der Rest der Berechnung» als Objekt
+# Kapitel 3.4 – Continuations mit callcc: «der Rest der Berechnung» als Objekt
+# Hinweis: continuations sind seit ruby 2.2 obsolet und es wird geraten stattdessen Fibers zu verwenden, siehe fibers.rb
 
 require "continuation"
 
@@ -77,7 +78,7 @@ class Amb
         return option
       end
     end
-    failed # alle Optionen erschöpft
+    failed
   end
 
   def pruefe(bedingung) = bedingung || failed

@@ -37,7 +37,22 @@ end
 
 ## 3. Interessante Sprachkonzepte
 
-### 3.1 Objektorientierung: Vererbung, Mixins und Meta-Klassen
+### 3.1 Sigils
+
+Als **Sigils** bezeichnet man Präfix-Zeichen, die etwas über einen Bezeichner aussagen. In Ruby zeigen sie den **Gültigkeitsbereich** an, nicht wie in Perl den Typ:
+
+| Zeichen | Bedeutung | Beispiel |
+|----|------------|-----|
+| *(keins)* | lokale Variable / Methode | `zaehler` |
+| `@` | Instanzvariable (pro Objekt) | `@count` |
+| `@@` | Klassenvariable (geteilt in der ganzen Hierarchie) | `@@total` |
+| `$` | globale Variable | `$debug`, `$stdout` |
+| Grossbuchstabe | Konstante (auch Klassennamen) | `MAX`, `Person` |
+| `:` | Symbol (unveränderlicher, eindeutiger Name) | `:name` |
+
+Dazu kommen **Suffix-Konventionen** bei Methodennamen: `?` steht für ein Prädikat (`voll?`, `empty?`), `!` für eine «gefährliche»/mutierende Variante (`sort!` vs. `sort`), `=` für einen Setter (`host=`). Weil `@x` immer eine Instanzvariable ist, braucht Ruby weder `this.x` noch Feld-Deklarationen. Der Gültigkeitsbereich ist direkt im Namen sichtbar.
+
+### 3.2 Objektorientierung: Vererbung, Mixins und Meta-Klassen
 
 **Vererbung.** 
 
@@ -71,7 +86,7 @@ Die Liste `ancestors` zeigt die **Method Lookup Chain**: Module werden in die Ve
 
 **Offene Klassen.** Jede Klasse, auch eingebaute, kann jederzeit erweitert werden (*Monkey Patching*): `class Integer; def minuten = self * 60; end` ergibt `5.minuten #=> 300`. **Refinements** begrenzen solche Änderungen auf einen Gültigkeitsbereich.
 
-### 3.2 Metaprogrammierung
+### 3.3 Metaprogrammierung
 
 In Ruby ist Code, der Code schreibt, Alltag. Weil Klassendefinitionen **ausführbarer Code** sind, können zur Laufzeit Methoden erzeugt, abgefangen und aufgerufen werden:
 
@@ -107,7 +122,7 @@ end
 
 Clojure erreicht Ähnliches über Makros zur Compile-Zeit, Ruby dagegen zur Laufzeit über Objekte und Nachrichten.
 
-### 3.3 Continuations
+### 3.4 Continuations
 
 Eine **Continuation** ist «der Rest der Berechnung» als Objekt. Ruby kann sie mit `Kernel#callcc` (*call with current continuation*, bekannt aus Scheme) einfangen. Ein späteres `k.call` springt an die Stelle direkt nach dem `callcc` zurück, und zwar inklusive Call-Stack. Damit lassen sich Schleifen, Ausnahmen, Generatoren oder Backtracking (vgl. Prolog) selbst bauen.
 
@@ -127,24 +142,9 @@ fib = Fiber.new { a, b = 0, 1; loop { Fiber.yield a; a, b = b, a + b } }
 6.times.map { fib.resume }      #=> [0, 1, 1, 2, 3, 5]
 ```
 
-### 3.4 Sigils
-
-Als **Sigils** bezeichnet man Präfix-Zeichen, die etwas über einen Bezeichner aussagen. In Ruby zeigen sie den **Gültigkeitsbereich** an, nicht wie in Perl den Typ:
-
-| Zeichen | Bedeutung | Beispiel |
-|----|------------|-----|
-| *(keins)* | lokale Variable / Methode | `zaehler` |
-| `@` | Instanzvariable (pro Objekt) | `@count` |
-| `@@` | Klassenvariable (geteilt in der ganzen Hierarchie) | `@@total` |
-| `$` | globale Variable | `$debug`, `$stdout` |
-| Grossbuchstabe | Konstante (auch Klassennamen) | `MAX`, `Person` |
-| `:` | Symbol (unveränderlicher, eindeutiger Name) | `:name` |
-
-Dazu kommen **Suffix-Konventionen** bei Methodennamen: `?` steht für ein Prädikat (`voll?`, `empty?`), `!` für eine «gefährliche»/mutierende Variante (`sort!` vs. `sort`), `=` für einen Setter (`host=`). Weil `@x` immer eine Instanzvariable ist, braucht Ruby weder `this.x` noch Feld-Deklarationen. Der Gültigkeitsbereich ist direkt im Namen sichtbar.
-
 ## 4. Demo-Code
 
-Lauffähige Beispiele zu allen Konzepten liegen im Ordner `Code/`, ein Unterordner pro Kapitel: `01_grundlagen/`, `02_oo_mixins/`, `03_metaprogrammierung/`, `04_continuations/`, `05_sigils/`. Jedes Skript beginnt mit dem Beispiel aus dem Bericht und beleuchtet dann die Ideen dahinter, z.B. die Kehrseite von `instance_eval`, Rails-artige `find_by_*`-Methoden oder Backtracking mit `callcc` (`amb`-Operator). `ruby run_all.rb` führt alle Beispiele aus, PCP-Übungen `[…]` (Setup siehe `Code/README.md`).
+Lauffähige Beispiele zu allen Konzepten liegen im Ordner `Code/`, ein Unterordner pro Kapitel: `01_grundlagen/`, `02_sigils/`, `03_oo_mixins/`, `04_metaprogrammierung/`, `05_continuations/`. Jedes Skript beginnt mit dem Beispiel aus dem Bericht und beleuchtet dann die Ideen dahinter, z.B. die Kehrseite von `instance_eval`, Rails-artige `find_by_*`-Methoden oder Backtracking mit `callcc` (`amb`-Operator). `ruby run_all.rb` führt alle Beispiele aus, PCP-Übungen `[…]` (Setup siehe `Code/README.md`).
 
 ## 5. Technisches Team-Fazit
 

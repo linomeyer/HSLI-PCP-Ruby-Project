@@ -1,4 +1,4 @@
-# Kapitel 3.2 – send und Hooks (inherited, included, method_added)
+# Kapitel 3.3 – send und Hooks (inherited, included, method_added)
 
 # ---------------------------------------------------------------------------
 # 1. send: Methoden über ihren Namen aufrufen

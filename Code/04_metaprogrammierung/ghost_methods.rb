@@ -1,4 +1,4 @@
-# Kapitel 3.2 – method_missing und respond_to_missing?: «Ghost Methods»
+# Kapitel 3.3 – method_missing und respond_to_missing?: «Ghost Methods»
 #
 # Findet Ruby eine Methode in der ganzen Lookup Chain nicht, ruft es method_missing(name, *args) auf.
 # Normalerweise wirft das einen NoMethodError. Überschreibt man method_missing, kann man den Aufruf

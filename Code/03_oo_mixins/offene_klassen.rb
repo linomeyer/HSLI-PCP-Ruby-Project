@@ -1,4 +1,4 @@
-# Kapitel 3.1 – Offene Klassen (Monkey Patching) und Refinements
+# Kapitel 3.2 – Offene Klassen (Monkey Patching) und Refinements
 
 # ---------------------------------------------------------------------------
 # 1. Monkey Patching: eingebaute Klassen erweitern

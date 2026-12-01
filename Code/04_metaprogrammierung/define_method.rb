@@ -1,7 +1,7 @@
-# Kapitel 3.2 – define_method: Methoden zur Laufzeit erzeugen
+# Kapitel 3.3 – define_method: Methoden zur Laufzeit erzeugen
 #
 # Die Ergebnisse stehen als Kommentar hinter den Ausdrücken:  ausdruck  #=> ergebnis
-# Das Skript läuft ohne Fehler: ruby 03_metaprogrammierung/define_method.rb
+# Das Skript läuft ohne Fehler: ruby 04_metaprogrammierung/define_method.rb
 
 # ---------------------------------------------------------------------------
 # 1. Methodenfamilien aus Daten erzeugen

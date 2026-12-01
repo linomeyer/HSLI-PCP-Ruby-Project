@@ -1,4 +1,4 @@
-# Kapitel 3.1 – Mixin Enumerable: wer `each` implementiert, bekommt die ganze Collection-API
+# Kapitel 3.2 – Mixin Enumerable: wer `each` implementiert, bekommt die ganze Collection-API
 
 # ---------------------------------------------------------------------------
 # 1. Eine eigene Collection

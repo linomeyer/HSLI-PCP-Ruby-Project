@@ -1,4 +1,4 @@
-# Kapitel 3.2 – Interne DSLs mit instance_eval
+# Kapitel 3.3 – Interne DSLs mit instance_eval
 
 # ---------------------------------------------------------------------------
 # 1. Beispiel aus dem Bericht

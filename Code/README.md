@@ -22,7 +22,7 @@ gibt ein Skript nur dort etwas aus, wo die Reihenfolge der Abläufe interessant 
   - Windows: [RubyInstaller](https://rubyinstaller.org/) · macOS/Linux: `rbenv`, `asdf` oder Paketmanager
 
 ```sh
-ruby 04_continuations/callcc.rb    # ein einzelnes Beispiel
+ruby 05_continuations/callcc.rb    # ein einzelnes Beispiel
 ruby run_all.rb                    # alle Beispiele (prüft, dass alles fehlerfrei läuft)
 ruby run_all.rb 03                 # nur Ordner 03_…
 ```
@@ -35,23 +35,23 @@ ruby run_all.rb 03                 # nur Ordner 03_…
 | `typsystem.rb` | | alles ist ein Objekt, Operatoren als Methoden, dynamisch, aber stark typisiert, Duck Typing |
 | `kontrollstrukturen.rb` | | `unless`/`until`, `case/when` mit `===`, Pattern Matching (Guards, Find-Pattern, `deconstruct`) |
 | `datenstrukturen.rb` | | Literale, Symbol vs. String, Enumerable-Ketten, `lazy`, `!`-Konvention |
-| **02_oo_mixins/** | Kap. 3.1 | |
+| **02_sigils/** | Kap. 3.1 | |
+| `sigils.rb` | | `@`, `@@`, `$`, Konstanten, `defined?`, Falle bei `@@` in Unterklassen, Suffixe `?` `!` `=` |
+| **03_oo_mixins/** | Kap. 3.2 | |
 | `vererbung_mixins.rb` | | `Comparable` aus einem `<=>`, Method Lookup Chain, `protected`, `prepend` |
 | `eigenes_enumerable.rb` | | nur `each` schreiben und die ganze Enumerable-API erhalten |
 | `singleton_klassen.rb` | | Klassen als Objekte, Singleton-Methoden, warum es kein «static» gibt, `extend` |
 | `offene_klassen.rb` | | Monkey Patching, seine Gefahr, Refinements als Lösung |
-| **03_metaprogrammierung/** | Kap. 3.2 | |
+| **04_metaprogrammierung/** | Kap. 3.3 | |
 | `define_method.rb` | | Methodenfamilien aus Daten erzeugen, Closure vs. Scope Gate (`def`) |
 | `ghost_methods.rb` | | `Roman.XIV`, Methodenname als Abfrage (`find_by_*`), Dynamic Proxy, Preis von Ghost Methods |
 | `send_und_hooks.rb` | | `send` vs. `public_send`, Hooks `inherited`, `included`, `method_added` |
 | `pizza_dsl.rb` | | DSL mit `instance_eval`, die Kehrseite (anderes `self`), Alternative `yield self` |
-| **04_continuations/** | Kap. 3.3 | |
+| **05_continuations/** | Kap. 3.4 | |
 | `callcc.rb` | | Schleife per Continuation, eigenes `break`, Backtracking mit `amb` (Logikrätsel wie in Prolog) |
 | `fibers.rb` | | Fibonacci-Fiber, Werte in beide Richtungen, Enumerator, kooperatives Multitasking |
-| **05_sigils/** | Kap. 3.4 | |
-| `sigils.rb` | | `@`, `@@`, `$`, Konstanten, `defined?`, Falle bei `@@` in Unterklassen, Suffixe `?` `!` `=` |
 
 ## Hinweise
 
-- `04_continuations/callcc.rb` gibt beim Start die Warnung `callcc is obsolete; use Fiber instead` aus. Das ist so gewollt (siehe Bericht).
-- `02_oo_mixins/offene_klassen.rb` überschreibt kurz `String#length`, um die Gefahr von Monkey Patching zu zeigen, und repariert es danach wieder.
+- `05_continuations/callcc.rb` gibt beim Start die Warnung `callcc is obsolete; use Fiber instead` aus. Das ist so gewollt (siehe Bericht).
+- `03_oo_mixins/offene_klassen.rb` überschreibt kurz `String#length`, um die Gefahr von Monkey Patching zu zeigen, und repariert es danach wieder.
