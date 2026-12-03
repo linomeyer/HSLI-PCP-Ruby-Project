@@ -11,7 +11,7 @@
 #   - Pattern Matching (`case ... in`) zur Dekonstruktion des AST
 #   - Metaprogrammierung (`send`) zum Ausführen der binären Operation
 #
-# Ausführen: ruby 07_pcp_uebungen/sw07_aufg06_expression_tree.rb
+# Ausführen: ruby 06_pcp_uebungen/sw07_aufg06_expression_tree.rb
 
 require_relative "sw06_aufg06_stack_maschine"
 
@@ -24,9 +24,9 @@ OP_ZU_BEFEHL = { :+ => "ADD", :- => "SUB", :* => "MUL", :/ => "DIV" }.freeze
 # d) Rekursive Auswertung über Ruby Pattern Matching + `send`
 def eval_expr(expr)
   case expr
-  in Val(value:)
+  in Val(value)
     value
-  in Op(op:, left:, right:)
+  in Op(op, left, right)
     eval_expr(left).send(op, eval_expr(right))
   end
 end
@@ -34,9 +34,9 @@ end
 # e) Compiler von Expression-Tree → Stack-Maschinen-Befehle (Post-Order-Traversierung)
 def compile_expr(expr)
   case expr
-  in Val(value:)
+  in Val(value)
     ["LOAD #{value}"]
-  in Op(op:, left:, right:)
+  in Op(op, left, right)
     compile_expr(left) + compile_expr(right) + [OP_ZU_BEFEHL.fetch(op)]
   end
 end

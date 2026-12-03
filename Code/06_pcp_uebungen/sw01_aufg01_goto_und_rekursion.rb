@@ -11,7 +11,7 @@
 #   - Kontrollstrukturen (`for` vs. idiomatisches `(0..n).each`)
 #   - Rekursion und `print` vs. `puts`
 #
-# Ausführen: ruby 07_pcp_uebungen/sw01_aufg01_goto_und_rekursion.rb
+# Ausführen: ruby 06_pcp_uebungen/sw01_aufg01_goto_und_rekursion.rb
 
 require "continuation"
 

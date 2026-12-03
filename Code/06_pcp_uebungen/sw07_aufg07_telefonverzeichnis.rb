@@ -11,7 +11,7 @@
 #   - Suffix-Konvention (`add_entry!` für Mutation vs. unveränderliches `freeze`-Beispiel)
 #   - Symbole als Hash-Keys (`{ name: "Anna", phone: 1234 }`)
 #
-# Ausführen: ruby 07_pcp_uebungen/sw07_aufg07_telefonverzeichnis.rb
+# Ausführen: ruby 06_pcp_uebungen/sw07_aufg07_telefonverzeichnis.rb
 
 # Globales Verzeichnis mit `$`-Sigil (wie `my-phone-dir` in Clojure)
 $phone_dir = [

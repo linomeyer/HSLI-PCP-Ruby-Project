@@ -8,43 +8,26 @@
 #
 # Gezeigte Ruby-Konzepte:
 #   - Metaprogrammierung:
-#     1. `define_method` erzeugt die binären Operatoren ADD/SUB/MUL/DIV dynamisch
-#     2. `send` führt den passenden Ruby-Operator (`:+`, `:-`, `:*`, `:/`) direkt auf den Zahlen aus
+#     1. `send` führt den passenden Ruby-Operator (`:+`, `:-`, `:*`, `:/`) direkt auf den Zahlen aus
+#     2. `define_method` erzeugt die DSL-Methoden (`add`, `sub`, `mul`, `div`) dynamisch
 #     3. Interne DSL mit `instance_eval`: Stack-Programme als natürlicher Ruby-Block
 #
-# Ausführen: ruby 07_pcp_uebungen/sw06_aufg06_stack_maschine.rb
+# Ausführen: ruby 06_pcp_uebungen/sw06_aufg06_stack_maschine.rb
 
 class StackMaschine
-  OPERATOREN = {
-    "ADD" => :+,
-    "SUB" => :-,
-    "MUL" => :*,
-    "DIV" => :/
-  }.freeze
-
-  # Metaprogrammierung 1 & 2:
-  # Für jeden Operator aus `OPERATOREN` wird dynamisch eine Methode `exec_ADD`, `exec_SUB`, ...
-  # erzeugt, die mit `send` den entsprechenden Ruby-Methodenaufruf auf den Operanden ausführt.
-  OPERATOREN.each do |befehl, ruby_op|
-    define_singleton_method(:"exec_#{befehl}") do |stack|
-      rechts, links, *rest = stack
-      raise "Stack-Underflow bei #{befehl}" if links.nil?
-
-      [links.send(ruby_op, rechts), *rest]
-    end
-  end
-
-  def self.exec_LOAD(stack, wert)
-    [wert, *stack]
-  end
+  OPERATOREN = { "ADD" => :+, "SUB" => :-, "MUL" => :*, "DIV" => :/ }.freeze
 
   # Entspricht `(run-command stack command)` aus Aufgabe 6c/e
   def self.run_command(stack, command)
-    case command.strip
-    when /\ALOAD\s+(-?\d+)\z/
-      exec_LOAD(stack, Regexp.last_match(1).to_i)
-    when /\A(ADD|SUB|MUL|DIV)\z/
-      public_send(:"exec_#{Regexp.last_match(1)}", stack)
+    befehl, arg = command.strip.split
+
+    if befehl == "LOAD" && arg
+      [Integer(arg), *stack]
+    elsif (op = OPERATOREN[befehl])
+      rechts, links, *rest = stack
+      raise "Stack-Underflow bei #{befehl}" if links.nil?
+
+      [links.send(op, rechts), *rest]
     else
       raise ArgumentError, "Unbekannter Befehl: #{command.inspect}"
     end
@@ -52,24 +35,16 @@ class StackMaschine
 
   # Entspricht `(run-program commands)` aus Aufgabe 6d
   def self.run_program(commands)
-    final_stack = commands.reduce([]) { |stack, cmd| run_command(stack, cmd) }
-    final_stack.first
+    commands.reduce([]) { |stack, cmd| run_command(stack, cmd) }.first
   end
 
-  # Metaprogrammierung 3: Interne DSL mit `instance_eval` + `define_method`
+  # Interne DSL mit `instance_eval` + `define_method`
   class DslKontext
-    def initialize
-      @stack = []
-    end
-
-    def load(wert)
-      @stack = StackMaschine.exec_LOAD(@stack, wert)
-    end
+    def initialize = @stack = []
+    def load(wert) = @stack = StackMaschine.run_command(@stack, "LOAD #{wert}")
 
     OPERATOREN.each_key do |befehl|
-      define_method(befehl.downcase) do
-        @stack = StackMaschine.public_send(:"exec_#{befehl}", @stack)
-      end
+      define_method(befehl.downcase) { @stack = StackMaschine.run_command(@stack, befehl) }
     end
 
     def ergebnis = @stack.first

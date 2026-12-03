@@ -10,9 +10,9 @@
 # Gezeigte Ruby-Konzepte:
 #   - `Fiber` (kooperative Koroutinen / «einmal verwendbare» Continuations mit `Fiber.yield` & `resume`)
 #   - `Enumerator.produce` & `Enumerator::Lazy` (funktionale unendliche Streams wie in Clojure)
-#   - Symbol-to-Proc (`&:first`) und `it`-Blockparameter
+#   - Symbol-to-Proc (`&:first`)
 #
-# Ausführen: ruby 07_pcp_uebungen/sw07_aufg03_unendliche_folgen.rb
+# Ausführen: ruby 06_pcp_uebungen/sw07_aufg03_unendliche_folgen.rb
 
 # Variante A: Direkt mit `Fiber` (moderne Alternative zu `callcc`-Continuations)
 def folge_mit_fiber(start, &naechster)
@@ -40,10 +40,10 @@ def take_fiber(fiber, anzahl)
 end
 
 # Variante B: Idiomatisch mit `Enumerator.produce` (entspricht Clojures `iterate`)
-gerade_lazy     = Enumerator.produce(2) { it + 2 }
-dreier_lazy     = Enumerator.produce(3) { it * 3 }
-zweier_m1_lazy  = Enumerator.produce(1) { it * 2 + 1 }
-fibonacci_lazy  = Enumerator.produce([1, 1]) { |a, b| [b, a + b] }.lazy.map(&:first)
+gerade     = Enumerator.produce(2) { it + 2 }
+dreier     = Enumerator.produce(3) { it * 3 }
+zweier_m1  = Enumerator.produce(1) { it * 2 + 1 }
+fibonacci  = Enumerator.produce([1, 1]) { |a, b| [b, a + b] }.lazy.map(&:first)
 
 if __FILE__ == $PROGRAM_NAME
   puts "== 1. Unendliche Folgen mit Fiber (Pause/Resume via Continuation-Nachfolger) =="
@@ -58,11 +58,11 @@ if __FILE__ == $PROGRAM_NAME
   puts "Fibonacci       : #{take_fiber(f4, 15).inspect}"
 
   puts "\n== 2. Unendliche Folgen mit Enumerator.produce & Lazy (erste 20 Werte) =="
-  puts "gerade (20)     : #{gerade_lazy.take(20).inspect}"
-  puts "3er-Potenz (12) : #{dreier_lazy.take(12).inspect}"
-  puts "2^n - 1 (15)    : #{zweier_m1_lazy.take(15).inspect}"
-  puts "Fibonacci (20)  : #{fibonacci_lazy.take(20).to_a.inspect}"
+  puts "gerade (20)     : #{gerade.take(20).inspect}"
+  puts "3er-Potenz (12) : #{dreier.take(12).inspect}"
+  puts "2^n - 1 (15)    : #{zweier_m1.take(15).inspect}"
+  puts "Fibonacci (20)  : #{fibonacci.take(20).to_a.inspect}"
 
   puts "\n== 3. Lazy-Pipeline: erste 5 geraden Fibonacci-Zahlen > 100 =="
-  p fibonacci_lazy.select { it.even? && it > 100 }.take(5).to_a
+  p fibonacci.select { it.even? && it > 100 }.take(5).to_a
 end

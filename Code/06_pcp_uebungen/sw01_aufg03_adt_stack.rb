@@ -11,7 +11,7 @@
 #   - Meta-Klassen (Singleton-Klasse an genau einer Stack-Instanz: `class << debug_stack`)
 #   - Sigils (`@` Instanzvariable, `@@` Klassenvariable) & Suffixe (`?`, `!`, `<<`)
 #
-# Ausführen: ruby 07_pcp_uebungen/sw01_aufg03_adt_stack.rb
+# Ausführen: ruby 06_pcp_uebungen/sw01_aufg03_adt_stack.rb
 
 # Knoten der verketteten Liste
 class Element
@@ -22,8 +22,6 @@ class Element
     @value = value      # @ → Instanzvariable (privat, Zugriff nur via Methoden)
     @next  = nxt
   end
-
-  def to_s = @value.to_s
 end
 
 # Abstrakte Basisklasse zur Demonstration von Vererbung & Mixins
@@ -43,7 +41,6 @@ class AbstractStack
   # `count` kommt direkt vom Mixin `Enumerable` → kein redundantes `@size`-Attribut nötig!
   def size = count
   def empty? = size.zero?
-  def is_empty? = empty?
 
   def <=>(other)
     return nil unless other.is_a?(AbstractStack)
