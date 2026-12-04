@@ -26,7 +26,7 @@ callcc { |c| :blockwert } #=> :blockwert
 callcc { |c| c.call(:sprung); :nie_erreicht } #=> :sprung
 
 # ---------------------------------------------------------------------------
-# 2. Beispiel aus dem Bericht: später zurückspringen
+# 2. Beispiel: später zurückspringen
 # ---------------------------------------------------------------------------
 # Spannend wird es, wenn man die Continuation aus dem Block HERAUSgibt und
 # erst aufruft, nachdem callcc längst fertig ist. Dann kehrt callcc ein

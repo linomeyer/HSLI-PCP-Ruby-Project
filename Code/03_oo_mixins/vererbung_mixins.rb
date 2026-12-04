@@ -1,7 +1,7 @@
 # Kapitel 3.2 – Vererbung, Mixins und die Method Lookup Chain
 
 # ---------------------------------------------------------------------------
-# 1. Beispiel aus dem Bericht: Einfachvererbung + zwei Mixins
+# 1. Beispiel: Einfachvererbung + zwei Mixins
 # ---------------------------------------------------------------------------
 # Ein Modul ist eine Sammlung von Methoden, von der man keine Objekte erzeugen
 # kann. Mit `include` wird es in eine Klasse «eingemischt»: Seine Methoden

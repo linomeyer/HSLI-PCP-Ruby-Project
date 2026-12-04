@@ -61,8 +61,7 @@ Exporter.alle #=> [CsvExporter, JsonExporter]
 # ---------------------------------------------------------------------------
 # include liefert nur Instanzmethoden. Soll ein Modul auch Klassenmethoden
 # mitbringen (wie hier `pflichtfelder`), erweitert es die Klasse im Hook
-# included zusätzlich mit extend. Das ist das Muster hinter
-# ActiveSupport::Concern in Rails.
+# included zusätzlich mit extend.
 
 module Pflichtfelder
   def self.included(klasse)

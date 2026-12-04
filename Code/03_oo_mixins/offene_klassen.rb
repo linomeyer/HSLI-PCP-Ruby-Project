@@ -5,7 +5,6 @@
 # ---------------------------------------------------------------------------
 # `class Integer` erstellt keine neue Klasse, sondern öffnet die bestehende
 # wieder. Was man hinzufügt, gilt ab sofort für ALLE Integer.
-# So funktioniert z.B. `5.minutes.ago` in Ruby on Rails.
 
 class Integer
   def minuten = self * 60
@@ -37,7 +36,7 @@ class String
   def length = original_laenge * 2
 end
 
-"abc".length #=> 6    jeder String im Programm ist betroffen
+"abc".length #=> 6    jeder String ist betroffen
 
 class String # wieder reparieren
   alias_method :length, :original_laenge
@@ -50,7 +49,7 @@ end
 # 3. Refinements: Änderungen nur in einem Gültigkeitsbereich
 # ---------------------------------------------------------------------------
 # refine beschreibt eine Änderung, die erst mit `using` aktiv wird, und zwar
-# nur im Modul bzw. in der Datei, wo using steht. Andere Teile des
+# nur im Modul, wo using steht. Andere Teile des
 # Programms (und fremde Bibliotheken) sehen die Änderung nicht.
 
 module Zeiteinheiten
@@ -68,7 +67,8 @@ module OhneRefinement
 end
 
 module MitRefinement
-  using Zeiteinheiten # nur innerhalb dieses Moduls aktiv
+  using Zeiteinheiten
+
   def self.test = 5.stunden
 end
 

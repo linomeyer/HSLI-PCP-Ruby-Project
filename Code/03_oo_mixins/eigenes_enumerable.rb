@@ -16,7 +16,7 @@ class Kurs
 
   def add(name, note)
     @teilnehmer << Teilnehmer.new(name, note)
-    self # erlaubt Verkettung: kurs.add(...).add(...)
+    self # erlaubt Verkettung: kurs.add(...).add(...) java: return this;
   end
 
   # yield übergibt jedes Element an den Block des Aufrufers.

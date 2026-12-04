@@ -5,7 +5,7 @@
 # selbst behandeln und eigentlich Methoden verwenden die nirgends definiert sind.
 
 # ---------------------------------------------------------------------------
-# 1. Beispiel aus dem Bericht: Roman.XIV
+# 1. Beispiel: Roman.XIV
 # ---------------------------------------------------------------------------
 class Roman
   WERTE = { "M" => 1000, "D" => 500, "C" => 100, "L" => 50, "X" => 10, "V" => 5, "I" => 1 }

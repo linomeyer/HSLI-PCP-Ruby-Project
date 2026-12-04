@@ -1,7 +1,7 @@
 # Kapitel 3.3 – Interne DSLs mit instance_eval
 
 # ---------------------------------------------------------------------------
-# 1. Beispiel aus dem Bericht
+# 1. Beispiel:
 # ---------------------------------------------------------------------------
 # instance_eval führt einen Block so aus, als stünde sein Code IN dem Objekt:
 # self ist im Block die neue Pizza. Darum darf man `groesse :gross` schreiben
@@ -52,7 +52,7 @@ Kunde.new.bestelle.to_s #=> "mittel: tomate, "    der Lieblingsbelag :salami feh
 # ---------------------------------------------------------------------------
 # 3. Die Alternative: Block mit Parameter (yield self)
 # ---------------------------------------------------------------------------
-# Viele Bibliotheken (z.B. Rails' form_with) übergeben das Objekt stattdessen
+# Viele Bibliotheken übergeben das Objekt stattdessen
 # als Blockparameter. Man schreibt dann `p.belag` statt `belag`, dafür bleibt
 # self unverändert und @lieblingsbelag funktioniert wie erwartet.
 
