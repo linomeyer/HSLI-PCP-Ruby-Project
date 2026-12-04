@@ -49,7 +49,7 @@ x = "zweiundvierzig"
 x.class #=> String
 
 # ---------------------------------------------------------------------------
-# 5. Aber stark typisiert: keine stillen Umwandlungen
+# 5. Aber stark typisiert
 # ---------------------------------------------------------------------------
 # JavaScript macht aus "5" + 5 heimlich "55". Ruby verweigert das:
 #

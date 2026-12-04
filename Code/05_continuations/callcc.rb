@@ -106,4 +106,4 @@ amb.pruefe(cleo != 1 && cleo != 4) # Cleo wohnt weder oben noch unten
 amb.pruefe(dan > bob) # Dan wohnt höher als Bob
 amb.pruefe((cleo - ada).abs != 1) # Cleo wohnt nicht direkt neben Ada
 
-[ada, bob, cleo, dan] #=> [1, 2, 3, 4]
+puts [ada, bob, cleo, dan] #=> [1, 2, 3, 4]

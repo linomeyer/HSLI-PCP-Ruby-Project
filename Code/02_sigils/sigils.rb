@@ -1,5 +1,5 @@
 # Kapitel 3.1 – Sigils: Präfix zeigt Gültigkeitsbereich
-#
+#  TODO für Bericht diese Tabelle + Sigil Klasse abkegürzt (Zaehler)?
 #   name    lokale Variable     nur in der aktuellen Methode bzw. im aktuellen Block
 #   @name   Instanzvariable     gehört zu einem einzelnen Objekt
 #   @@name  Klassenvariable     geteilt von Klasse, Instanzen und allen Unterklassen

@@ -8,7 +8,7 @@
 # einfacher zu verstehen.
 
 # ---------------------------------------------------------------------------
-# 1. Beispiel: Fibonacci-Generator
+# 1. Beispiel: Fibonacci-Generator TODO BEISPIEL FÜR BERICHT?
 # ---------------------------------------------------------------------------
 # Die Endlosschleife ist kein Problem: Nach jedem Fiber.yield pausiert die
 # Fiber, bis jemand das nächste Mal resume aufruft.
