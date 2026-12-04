@@ -5,8 +5,7 @@ require "continuation"
 
 # Vorstellung: eine Continuation ist wie ein Save in einem Game.
 #
-#   callcc { |c| ... }   legt einen Save an: c steht für «genau hier,
-#                        an der Stelle, wo callcc seinen Wert zurückgibt»
+#   callcc { |c| ... }   legt einen Save an
 #   c.call(x)            lädt den Speicherpunkt: das Programm springt dorthin
 #                        zurück, und callcc gibt diesmal x zurück
 #
@@ -94,6 +93,7 @@ end
 # Suche nach der Lösung übernimmt amb.
 
 amb = Amb.new
+
 ada = amb.waehle(1, 2, 3, 4)
 bob = amb.waehle(1, 2, 3, 4)
 cleo = amb.waehle(1, 2, 3, 4)

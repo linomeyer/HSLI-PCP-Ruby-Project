@@ -1,7 +1,7 @@
 # Kapitel 2 – Datenstrukturen: Array, Hash, Range, Symbol, String und Enumerable
 
 # ---------------------------------------------------------------------------
-# 1. Literale:
+# 1. Literals:
 # ---------------------------------------------------------------------------
 
 zahlen = [1, 2, 3, 4, 5, 6]
@@ -11,7 +11,7 @@ person = { name: "Ada", alter: 36 } # Hash mit Symbol-Keys, kurz für {:name => 
 (1..5).to_a #=> [1, 2, 3, 4, 5]   .. schliesst das Ende ein
 (1...5).to_a #=> [1, 2, 3, 4]      ... schliesst das Ende aus
 
-mixed_array[-1] #=> 6                 negative Indizes zählen von hinten
+mixed_array[-1] #=> 6                 negative indices zählen von hinten
 mixed_array[1..3] #=> [2, 3, "x"]         eine Range als Index liefert ein Teilstück
 person[:name] #=> "Ada"
 person[:email] #=> nil               fehlender Key: nil statt Exception
@@ -33,16 +33,18 @@ h.keys #=> [:z, :a, :m]
 # ---------------------------------------------------------------------------
 # 3. Enumerable: über 50 Methoden für jede Collection
 # ---------------------------------------------------------------------------
-# Statt for-Schleifen verkettet man Methoden. Jede bekommt einen Block
-# { |n| ... }: eine kleine anonyme Funktion, die für jedes Element n aufgerufen wird.
+# Die Methoden bekommen einen Block als Parameter:
+# { |n| ... } (anonyme Funktion), die für jedes Element n aufgerufen wird.
 
-# Beispiel aus dem Bericht in drei Schritten: Quadrate der geraden Zahlen summieren.
+# Beispiel: Quadrate der geraden Zahlen summieren.
 gerade = zahlen.select { |n| n.even? } #=> [2, 4, 6] select filtert
 quadrate = gerade.map { |n| n * n } #=> [4, 16, 36] map wandelt jedes Element um
 quadrate.sum #=> 56 sum fasst zusammen
 
 # Dasselbe kann auf einer Zeile als Kette gemacht werden. (`&:even?` ist die Kurzform für { |n| n.even? })
 zahlen.select(&:even?).map { |n| n * n }.sum #=> 56
+
+# Java equivalent wäre etwa zahlen.stream().filter(Math::isEven).map(n => n * n).sum()
 
 # Einige weitere Beispiele:
 zahlen.partition(&:odd?) #=> [[1, 3, 5], [2, 4, 6]]     teilt in «true» und «false»

@@ -1,7 +1,7 @@
 # Kapitel 2 – Kontrollstrukturen: unless/until, Modifier, case/when mit ===, Pattern Matching
 
 # ---------------------------------------------------------------------------
-# 1. unless / until: die «negativen» Gegenstücke zu if / while
+# 1. unless / until: die negierten Gegenstücke zu if / while
 # ---------------------------------------------------------------------------
 temperatur = 12
 
@@ -33,11 +33,7 @@ n #=> 128
 # ---------------------------------------------------------------------------
 # Man kann das Ergebnis eines if direkt einer Variable zuweisen.
 
-status = if temperatur > 20 then
-           "warm"
-         else
-           "kalt"
-         end
+status = if temperatur > 20 then "warm" else "kalt" end # @formatter:off
 status #=> "kalt"
 temperatur > 20 ? "warm" : "kalt" #=> "kalt"   der ternary Operator geht auch
 
@@ -72,7 +68,7 @@ beschreibe(:hallo) #=> "Text"
 beschreibe([1, 2]) #=> "etwas Aufzählbares"
 
 # ---------------------------------------------------------------------------
-# 5. Pattern Matching mit case/in (seit Ruby 3.0)
+# 5. Pattern Matching mit case/in
 # ---------------------------------------------------------------------------
 # case/when vergleicht nur. case/in zerlegt dagegen eine Datenstruktur und
 # bindet Teile davon an Variablen.
@@ -106,7 +102,7 @@ def analysiere(liste)
   in [x] then "ein Element: #{x}"
   in [Integer => a, Integer => b] then "zwei Zahlen, Summe #{a + b}"
   in [erstes, *, letztes] then "von #{erstes} bis #{letztes}"
-  end
+end
 end
 
 analysiere([]) #=> "leer"
@@ -116,8 +112,7 @@ analysiere(%w[a b c d]) #=> "von a bis d"
 
 # Find-Pattern [*, muster, *]: sucht das Muster irgendwo im Array.
 case [1, 42, "x", 7]
-in [*, String => s, *]
-  s #=> "x"
+  in [*, String => s, *]  then s
 end
 
 # Besonders praktisch für verschachtelte Daten, z.B. JSON-Payload.

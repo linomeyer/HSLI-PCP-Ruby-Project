@@ -135,7 +135,10 @@ puts "Durchlauf #{zaehler}"     # → Durchlauf 1, 2, 3
 k.call(k) if zaehler < 3        # «Zeitreise» zurück hinter callcc
 ```
 
-Continuations gelten seit Ruby 2.2 als **obsolet**, sind aber auch in Ruby 4.0 noch als Bibliothek enthalten. Ein Vorschlag zur Entfernung wurde 2025 u.a. mit Verweis auf den Lehrwert abgelehnt. Der moderne Ersatz sind **Fibers** (kooperative Koroutinen, quasi «einmal verwendbare» Continuations). Sie bilden die Grundlage für externe Iteratoren (`Enumerator`, `lazy`) und für asynchrone I/O mit dem Fiber-Scheduler:
+Continuations gelten seit Ruby 2.2 als **obsolet**, sind aber auch in Ruby 4.0 noch als Bibliothek enthalten. 
+Ein Vorschlag zur Entfernung wurde 2025 u.a. mit Verweis auf den Lehrwert abgelehnt. 
+Der moderne Ersatz sind **Fibers** (kooperative Koroutinen, quasi «einmal verwendbare» Continuations). 
+Sie bilden die Grundlage für externe Iteratoren (`Enumerator#next`) und für asynchrone I/O mit dem Fiber-Scheduler:
 
 ```ruby
 fib = Fiber.new { a, b = 0, 1; loop { Fiber.yield a; a, b = b, a + b } }

@@ -43,11 +43,11 @@ f.alive? #=> false
 # f.resume                   # FiberError: attempt to resume a terminated fiber
 
 # ---------------------------------------------------------------------------
-# 3. Enumerator: Fibers unter der Haube
+# 3. Enumerator: Generatoren und externe Iteration
 # ---------------------------------------------------------------------------
 # Die Fibonacci-Fiber aus Abschnitt 1 ist ein «Generator»: Code, der auf
 # Nachfrage einen Wert nach dem anderen erzeugt. Ruby hat dafür eine fertige
-# Klasse, Enumerator, die intern eine Fiber verwendet.
+# Klasse, Enumerator. `y << a` liefert den nächsten Wert ab.
 
 fibonacci = Enumerator.new do |y|
   a, b = 0, 1
@@ -62,8 +62,17 @@ end
 fibonacci.take(8) #=> [0, 1, 1, 2, 3, 5, 8, 13]
 fibonacci.lazy.select(&:odd?).first(4) #=> [1, 1, 3, 5]
 
-# Externe Iteration mit next: So lassen sich zwei Collections im Gleichschritt
-# durchlaufen, was mit internen Iteratoren (each) nicht geht.
+# Bei take und lazy braucht es noch keine Fiber: Der Block läuft einfach,
+# bis genug Werte da sind, und wird dann abgebrochen (interne Iteration).
+#
+# Eine Fiber kommt erst mit next ins Spiel (externe Iteration): Der Aufrufer
+# holt Wert für Wert ab, der Generator muss also zwischendurch pausieren.
+# Dafür führt Enumerator den Block in einer Fiber aus.
+fibonacci.next #=> 0
+fibonacci.next #=> 1
+
+# So lassen sich zwei Collections im Gleichschritt durchlaufen, was mit
+# internen Iteratoren (each) nicht geht.
 farben = %w[rot gruen blau].each # .each gibt iterator zurück
 zahlen = [1, 2, 3].each
 paare = []
