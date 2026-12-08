@@ -50,6 +50,14 @@ ruby run_all.rb 03                 # nur Ordner 03_…
 | **05_continuations/** | Kap. 3.4 | |
 | `callcc.rb` | | Schleife per Continuation, eigenes `break`, Backtracking mit `amb` (Logikrätsel wie in Prolog) |
 | `fibers.rb` | | Fibonacci-Fiber, Werte in beide Richtungen, Enumerator, kooperatives Multitasking |
+| **06_pcp_uebungen/** | Kap. 4 | Gelöste Aufgaben aus den PCP-Wochenübungen (SW01–SW07) in Ruby |
+| `sw01_aufg01_goto_und_rekursion.rb` | | C-Übung SW01: `goto` nachgebaut mit `callcc`, `for` vs. Range-Block, Rekursion |
+| `sw01_aufg03_adt_stack.rb` | | Java-Übung SW01: verketteter Stack mit Vererbung, Mixins (`Enumerable`, `Comparable`), Singleton-Klasse & Sigils |
+| `sw02_aufg04_karte_faerben.rb` | | Prolog-Übung SW02: Zentralschweizer Kantone färben mit `repeated_permutation` & `lazy` |
+| `sw06_aufg06_stack_maschine.rb` | | Clojure-Übung SW06: Stack-Maschine per `send`, `define_method` und interner DSL (`instance_eval`) |
+| `sw07_aufg03_unendliche_folgen.rb` | | Clojure-Übung SW07: unendliche Zahlenfolgen mit `Fiber` sowie `Enumerator.produce` & `lazy` |
+| `sw07_aufg06_expression_tree.rb` | | Clojure-Übung SW07: unveränderliche AST-Knoten (`Data.define`), Pattern Matching (`case/in`) & Compiler |
+| `sw07_aufg07_telefonverzeichnis.rb` | | Clojure-Übung SW07: globale Variable `$phone_dir`, `!`-Konvention bei Mutation vs. funktionale Variante |
 
 ## Hinweise
 

@@ -1,7 +1,7 @@
 # Kapitel 3.2 – Mixin Enumerable: wer `each` implementiert, bekommt die ganze Collection-API
 
 # ---------------------------------------------------------------------------
-# 1. Eine eigene Collection TODO BEISPIEL FÜR BERICHT?
+# 1. Eine eigene Collection
 # ---------------------------------------------------------------------------
 # Enumerable verlangt von der Klasse nur eine einzige Methode: each.
 # Alle anderen Methoden (map, select, sort_by, sum, ...) baut das Modul selbst

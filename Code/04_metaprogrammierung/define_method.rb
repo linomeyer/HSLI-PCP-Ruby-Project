@@ -4,7 +4,7 @@
 # Das Skript läuft ohne Fehler: ruby 04_metaprogrammierung/define_method.rb
 
 # ---------------------------------------------------------------------------
-# 1. Methodenfamilien aus Daten erzeugen TODO MIT GHOST METHODS UND VLT. SEND AND HOOK KOMBINIEREN FÜR BEISPIEL BERICHT?
+# 1. Methodenfamilien aus Daten erzeugen
 # ---------------------------------------------------------------------------
 # define_method(name) { ... } erzeugt eine Methode mit diesem Namen, der Block
 # wird ihr Körper. Weil der Klassenkörper ausführbarer Code ist, kann man das

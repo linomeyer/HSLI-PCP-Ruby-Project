@@ -26,21 +26,25 @@ callcc { |c| :blockwert } #=> :blockwert
 callcc { |c| c.call(:sprung); :nie_erreicht } #=> :sprung
 
 # ---------------------------------------------------------------------------
-# 2. Beispiel: später zurückspringen
+# 2. Beispiel: «Bombe entschärfen mit Savegame» (Mini-Backtracking)
 # ---------------------------------------------------------------------------
-# Spannend wird es, wenn man die Continuation aus dem Block HERAUSgibt und
-# erst aufruft, nachdem callcc längst fertig ist. Dann kehrt callcc ein
-# zweites Mal zurück, und alles danach läuft nochmals.
-#
-# Läuft hier wie ein goto ab:
-# k als save auf Z:39 -> zähler geht 1 hoch und wird ausgegeben
-# -> wenn zähler kleiner 3 spring zurück zu k (Z:39) -> zähler geht 1 hoch...
+# Spannend wird es, wenn man den Ausgang von callcc speichert und erst aufruft,
+# nachdem die Methode `waehle` längst beendet ist. Dann kehrt `waehle` ein
+# zweites und drittes Mal zurück – jeweils mit dem nächsten Draht!
 
-zaehler = 0
-k = callcc { |c| c } # save anlegen und als k mitnehmen
-zaehler += 1
-puts "Durchlauf #{zaehler}"
-k.call(k) if zaehler < 3 # save laden
+def waehle(optionen)
+  callcc { |ausgang| $save = ausgang; optionen.shift }
+end
+
+draehte = [:rot, :blau, :gruen]
+draht = waehle(draehte)                 # waehle() ist hier schon komplett fertig!
+
+puts "Schneide :#{draht} durch..."
+if draht != :gruen
+  puts "  BOOM! Lade Savegame..."
+  $save.call(draehte.shift)             # waehle() kehrt nochmals mit neuem Draht zurück!
+end
+puts "  Bombe entschärft mit :#{draht}!"
 
 # ---------------------------------------------------------------------------
 # 3. Kontrollfluss selbst bauen: ein eigenes «break»
