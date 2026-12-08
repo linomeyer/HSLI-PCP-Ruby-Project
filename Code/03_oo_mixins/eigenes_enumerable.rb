@@ -9,20 +9,19 @@
 
 class Kurs
   include Enumerable
-
-  Teilnehmer = Struct.new(:name, :note) # Struct: kleine Klasse mit zwei Feldern
+  Teilnehmer = Struct.new(:name, :note)
 
   def initialize = @teilnehmer = []
-
-  def add(name, note)
-    @teilnehmer << Teilnehmer.new(name, note)
-    self # erlaubt Verkettung: kurs.add(...).add(...) java: return this;
-  end
 
   # yield übergibt jedes Element an den Block des Aufrufers.
   def each
     @teilnehmer.each { |t| yield t }
     self
+  end
+
+  def add(name, note)
+    @teilnehmer << Teilnehmer.new(name, note)
+    self # erlaubt Verkettung: kurs.add(...).add(...) java: return this;
   end
 end
 
@@ -31,8 +30,13 @@ pcp = Kurs.new.add("Ada", 5.5).add("Bob", 4.0).add("Cleo", 6.0).add("Dan", 3.5)
 # ---------------------------------------------------------------------------
 # 2. Alles gratis dank Enumerable
 # ---------------------------------------------------------------------------
-pcp.map(&:name) #=> ["Ada", "Bob", "Cleo", "Dan"]
-pcp.select { |t| t.note >= 4 }.map(&:name) #=> ["Ada", "Bob", "Cleo"]
-pcp.max_by(&:note).name #=> "Cleo"
-pcp.sum(&:note) / pcp.count #=> 4.75
-Enumerable.instance_methods.size #=> 61
+puts pcp.map(&:name) #=> ["Ada", "Bob", "Cleo", "Dan"]
+puts
+puts pcp.select { |t| t.note >= 4 }.map(&:name) #=> ["Ada", "Bob", "Cleo"]
+puts
+puts pcp.max_by(&:note).name #=> "Cleo"
+puts
+puts pcp.sum(&:note) / pcp.count #=> 4.75
+puts
+puts Enumerable.instance_methods.size #=> 61
+

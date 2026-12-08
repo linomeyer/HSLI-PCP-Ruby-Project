@@ -33,7 +33,7 @@ end
 
 Roman.XIV #=> 14
 Roman.MCMXCV #=> 1995
-Roman.respond_to?(:XLII) #=> true     dank respond_to_missing?
+Roman.respond_to?(:XLII) #=> true     dank respond_to_missing
 # Roman.hallo                # NoMethodError, weil method_missing super aufruft
 
 # ---------------------------------------------------------------------------
