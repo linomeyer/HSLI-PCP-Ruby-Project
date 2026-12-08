@@ -1,27 +1,21 @@
-# Kapitel 3.1 – Sigils: Präfix zeigt Gültigkeitsbereich
-#
-#   name    lokale Variable     nur in der aktuellen Methode bzw. im aktuellen Block
-#   @name   Instanzvariable     gehört zu einem einzelnen Objekt
-#   @@name  Klassenvariable     geteilt von Klasse, Instanzen und allen Unterklassen
-#   $name   globale Variable    überall sichtbar
-#   Name    Konstante           Grossbuchstabe am Anfang (auch Klassennamen)
+# Kapitel 3.1 – Sigils und Namenskonventionen
 
 # ---------------------------------------------------------------------------
-# 1. Alle Sigils in einer Klasse
+# 1. Alle Sigils und Methoden-Endungen in einer Klasse
 # ---------------------------------------------------------------------------
-$protokoll = [] # $  global: von überall erreichbar
-MAX = 3 #    Konstante
+$protokoll = [] # $  global: im ganzen Programm sichtbar
+MAX = 3         #    Konstante (Grossbuchstabe am Anfang)
 
 class Zaehler
-  @@total = 0 # @@ zählt über ALLE Zähler hinweg
+  @@total = 0   # @@ Klassenvariable: geteilt über Klasse und Unterklassen
 
   def initialize(name)
-    @name = name # @  jedes Objekt hat sein eigenes @name und @count
+    @name = name # @  Instanzvariable: gehört jedem Objekt einzeln (immer privat)
     @count = 0
   end
 
   def tick
-    schritt = 1 #    lokal: existiert nur, solange tick läuft
+    schritt = 1  #    lokale Variable: gilt nur in dieser Methode
     @count += schritt
     @@total += schritt
     $protokoll << "#{@name}:#{@count}"
@@ -29,18 +23,17 @@ class Zaehler
   end
 
   def count = @count
-
   def self.total = @@total
 
-  # Suffix-Konventionen bei Methodennamen:
-  def voll? = @count >= MAX # ?  liefert true/false
-
-  def reset! = @count = 0 # !  «Achtung»: verändert das Objekt
-
-  def name=(neu)
-    # =  Setter, aufrufbar als z.name = "x" RubyMine macht bei autocompletion gleich "name = " draus
+  # Methoden-Endungen:
+  def voll? = @count >= MAX   # ?  Wahrheitswert (true/false)
+  def reset! = (@count = 0)   # !  verändert das Objekt direkt
+  def name=(neu)              # =  Setter, aufrufbar als a.name = "A"
     @name = neu
   end
+
+  # Stolperfalle 1: Eine nie gesetzte Instanzvariable wirft keinen Fehler!
+  def tippfehler_demo = @cuont
 end
 
 a = Zaehler.new("a")
@@ -48,36 +41,26 @@ b = Zaehler.new("b")
 a.tick.tick.tick
 b.tick
 
-a.count #=> 3      @count gehört jedem Objekt einzeln
-b.count #=> 1
-Zaehler.total #=> 4      @@total teilen sich alle
-a.voll? #=> true
-$protokoll #=> ["a:1", "a:2", "a:3", "b:1"]
-
-a.name = "A" # sieht aus wie eine Zuweisung, ruft aber die Methode name= auf
+a.count        #=> 3
+b.count        #=> 1
+Zaehler.total  #=> 4
+a.voll?        #=> true
+a.name = "A"
 a.reset!
-a.tick
-$protokoll.last #=> "A:1"
+
+# Mutierende (!)-Variante vs. Kopie bei eingebauten Methoden:
+zahlen = [3, 1, 2]
+zahlen.sort    #=> [1, 2, 3]   liefert neues Array, `zahlen` bleibt [3, 1, 2]
+zahlen.sort!   #=> [1, 2, 3]   sortiert `zahlen` direkt in-place
+
+# Stolperfalle 1 in Aktion: Tippfehler @cuont liefert still nil statt Fehler
+a.tippfehler_demo #=> nil
 
 # ---------------------------------------------------------------------------
-# 2. Ruby erkennt die Art einer Variable allein am Namen
+# 2. Stolperfalle 2: @@ wird über den gesamten Vererbungsbaum geteilt
 # ---------------------------------------------------------------------------
-lokal = 1
-@instanz = 1
-defined?(lokal) #=> "local-variable"
-defined?(@instanz) #=> "instance-variable"
-defined?($protokoll) #=> "global-variable"
-defined?(MAX) #=> "constant"
-
-# ---------------------------------------------------------------------------
-# 3. Falle: @@ wird mit allen Unterklassen GETEILT
-# ---------------------------------------------------------------------------
-# Es gibt nur EINE Variable @@geraeusch für Tier, Katze und Hund zusammen.
-# Jede Unterklasse überschreibt sie auch für alle anderen.
-
 class Tier
   @@geraeusch = "..."
-
   def self.geraeusch = @@geraeusch
 end
 
@@ -86,46 +69,26 @@ class Katze < Tier
 end
 
 class Hund < Tier
-  @@geraeusch = "Wuff"
+  @@geraeusch = "Wuff" # überschreibt dieselbe Variable auch für Tier und Katze!
 end
 
 Katze.geraeusch #=> "Wuff"
-Tier.geraeusch #=> "Wuff"
 
-# Lösung: Instanzvariable verwenden
-# Weil jede Klasse ein eigenes Objekt ist (mehr dazu in 03_oo_mixins/singleton_klassen.rb),
-# hat jede ihre eigene Variable.
-
-class Tier2
+# Lösung: Normale Instanzvariable @ auf Klassenebene (weil jede Klasse selbst ein Objekt ist)
+class TierSauber
   @geraeusch = "..."
-
   class << self
     attr_reader :geraeusch
   end
 end
 
-class Katze2 < Tier2
+class KatzeSauber < TierSauber
   @geraeusch = "Miau"
 end
 
-class Hund2 < Tier2
+class HundSauber < TierSauber
   @geraeusch = "Wuff"
 end
 
-Katze2.geraeusch #=> "Miau"
-Hund2.geraeusch #=> "Wuff"
-
-# ---------------------------------------------------------------------------
-# 4. Konstanten sind nur «fast» konstant
-# ---------------------------------------------------------------------------
-# Eine Konstante schützt nur vor Neuzuweisung, und auch das nur mit einer
-# Warnung. Das Objekt dahinter kann man trotzdem verändern, ausser es ist mit
-# freeze eingefroren.
-
-GRUSS = String.new("Hallo")
-GRUSS << " Welt"
-GRUSS #=> "Hallo Welt"
-GRUSS = "neu" # warning: already initialized constant GRUSS
-
-FIX = "fix".freeze
-# FIX << "!"                 # FrozenError: can't modify frozen String: "fix"
+KatzeSauber.geraeusch #=> "Miau"
+HundSauber.geraeusch  #=> "Wuff"

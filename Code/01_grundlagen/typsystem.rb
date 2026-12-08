@@ -1,101 +1,57 @@
 # Kapitel 2 – Typsystem: alles ist ein Objekt, dynamisch, aber stark typisiert, Duck Typing
 
 # ---------------------------------------------------------------------------
-# 1. Alles ist ein Objekt
+# 1. Alles ist ein Objekt (keine primitiven Datentypen)
 # ---------------------------------------------------------------------------
-# Ruby kennt keine primitiven Datentypen wie int oder boolean in Java.
-# Jeder Wert ist ein Objekt und gehört zu einer Klasse, auch Zahlen, nil und true.
+5.class       #=> Integer
+nil.class     #=> NilClass
+true.class    #=> TrueClass
+Integer.class #=> Class   (auch Klassen sind Objekte)
 
-5.class #=> Integer
-nil.class #=> NilClass
-true.class #=> TrueClass
-
-# Auch Klassen sind Objekte, nämlich Instanzen der Klasse Class.
-Integer.class #=> Class
-
-# Weil 5 ein Objekt ist, kann man direkt Methoden darauf aufrufen:
-5.even? #=> false
+5.even?           #=> false
 5.between?(1, 10) #=> true
--7.abs #=> 7
 
 # ---------------------------------------------------------------------------
-# 2. Operatoren sind Methoden
+# 2. Operatoren sind normale Methodenaufrufe
 # ---------------------------------------------------------------------------
-# `3 + 4` ist nur eine schönere Schreibweise für den Methodenaufruf `3.+(4)`:
-# Das Objekt 3 bekommt die Nachricht «+» mit dem Argument 4.
-# Darum kann jede Klasse Operatoren selbst definieren (siehe: 03_oo_mixins).
-
-3 + 4 #=> 7
-3.+(4) #=> 7
-3.send(:*, 4) #=> 12   send ruft die Methode mit Namen auf
+3 + 4    #=> 7
+3.+(4)   #=> 7   (`3 + 4` ruft intern die Methode `+` auf dem Objekt 3 auf)
 
 # ---------------------------------------------------------------------------
-# 3. Integer haben beliebige Grösse
+# 3. Dynamisch, aber stark typisiert
 # ---------------------------------------------------------------------------
-# Kein Überlauf wie bei int oder long in Java.
-
-2 ** 100 #=> 1267650600228229401496703205376
-
-# ---------------------------------------------------------------------------
-# 4. Dynamisch typisiert: Variablen haben keinen Typ
-# ---------------------------------------------------------------------------
-# Der Typ gehört zum Wert, nicht zur Variable. Es gibt keine Typdeklaration,
-# und dieselbe Variable darf nacheinander Werte verschiedener Typen enthalten.
-# Geprüft wird erst zur Laufzeit, wenn eine Methode aufgerufen wird.
-
+# Dynamisch: Der Typ hängt am Wert, nicht an der Variable.
 x = 42
 x.class #=> Integer
 x = "zweiundvierzig"
 x.class #=> String
 
-# ---------------------------------------------------------------------------
-# 5. Aber stark typisiert
-# ---------------------------------------------------------------------------
-# JavaScript macht aus "5" + 5 heimlich "55". Ruby verweigert das:
-#
-#   "5" + 5                  # TypeError: no implicit conversion of Integer into String
-#
-# Man muss ausdrücklich umwandeln:
-
-"5" + 5.to_s #=> "55"
-"5".to_i + 5 #=> 10
-"abc".to_i #=> 0    to_i ist tolerant ...
-# Integer("abc")             # ArgumentError  ... Integer() dagegen streng
+# Stark: Keine stillen Typumwandlungen wie in JavaScript.
+# "5" + 5        # TypeError: no implicit conversion of Integer into String
+"5" + 5.to_s     #=> "55"
+"5".to_i + 5     #=> 10
 
 # ---------------------------------------------------------------------------
-# 6. Duck Typing
+# 4. Duck Typing statt Interfaces
 # ---------------------------------------------------------------------------
-# «Wenn es watschelt wie eine Ente und quakt wie eine Ente, ist es eine Ente.»
-# Eine Methode prüft nicht die Klasse eines Arguments, sondern nur, ob das
-# übergebene Objekt die benötigten Methoden kennt.
+# Entscheidend ist nicht die Klasse eines Objekts, sondern ob es die
+# aufgerufene Methode versteht.
 
 class Ente
-  def quak = "Quak"
+  def quak = "Quak!"
 end
 
 class Roboter
-  def quak = "ROBO-QUAK"
+  def quak = "ROBO-QUAK!"
 end
 
 class Hund; end
 
-def lass_quaken(tier)
-  return "kann nicht quaken" unless tier.respond_to?(:quak)
-  tier.quak
+def lass_quaken(objekt)
+  return "kann nicht quaken" unless objekt.respond_to?(:quak)
+  objekt.quak
 end
 
-lass_quaken(Ente.new) #=> "Quak"
-lass_quaken(Roboter.new) #=> "ROBO-QUAK"
-lass_quaken(Hund.new) #=> "kann nicht quaken"
-
-# Ein Operator / Methode die viele Objekte haben ist "<<" ("<<" -> hänge etwas an): Alles, was `<<` versteht, taugt als Ziel.
-# Alle Objekte die "<<" definiert haben können etwas angehängt bekommen
-# Die Methode weiss nicht (und muss nicht wissen), ob sie in einen String, einen Array oder eine Datei schreibt.
-
-def protokolliere(ziel)
-  ziel << "Zeile 1\n" << "Zeile 2\n"
-end
-
-protokolliere(String.new) #=> "Zeile 1\nZeile 2\n"
-protokolliere([]) #=> ["Zeile 1\n", "Zeile 2\n"]
-# protokolliere($stdout)     # würde direkt auf die Konsole schreiben
+lass_quaken(Ente.new)    #=> "Quak!"
+lass_quaken(Roboter.new) #=> "ROBO-QUAK!"
+lass_quaken(Hund.new)    #=> "kann nicht quaken"
