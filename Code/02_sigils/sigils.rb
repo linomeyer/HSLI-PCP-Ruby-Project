@@ -5,7 +5,6 @@
 #   @@name  Klassenvariable     geteilt von Klasse, Instanzen und allen Unterklassen
 #   $name   globale Variable    überall sichtbar
 #   Name    Konstante           Grossbuchstabe am Anfang (auch Klassennamen)
-#   :name   Symbol              kein Gültigkeitsbereich, sondern ein eigener Datentyp
 
 # ---------------------------------------------------------------------------
 # 1. Alle Sigils in einer Klasse
@@ -59,10 +58,6 @@ a.name = "A" # sieht aus wie eine Zuweisung, ruft aber die Methode name= auf
 a.reset!
 a.tick
 $protokoll.last #=> "A:1"
-
-# Weil @x immer eine Instanzvariable ist, braucht Ruby weder `this.x` noch
-# Felddeklarationen. Nie gesetzte Instanzvariablen sind einfach nil, Vorsicht
-# also bei Tippfehlern: @cuont statt @count gibt nil statt einer Fehlermeldung.
 
 # ---------------------------------------------------------------------------
 # 2. Ruby erkennt die Art einer Variable allein am Namen

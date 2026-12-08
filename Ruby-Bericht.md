@@ -1,162 +1,111 @@
-# Ruby – «Alles ist ein Objekt, und alles darf man ändern»
+# Ruby: «Alles ist ein Objekt und alles darf man ändern»
 
-*PCP Team-Projekt HS 2026 · Team: Luca Bucher & Lino Meyer*
+PCP Team-Projekt HS 2026, Luca Bucher & Lino Meyer
 
-## 1. Vision, Geschichte & Verbreitung
+## 1. Geschichte und Verbreitung
 
-Ruby wurde ab 1993 von **Yukihiro «Matz» Matsumoto** in Japan entwickelt und 1995 veröffentlicht. Matz wollte eine Sprache schaffen, die «mächtiger als Perl und objektorientierter als Python» ist und nicht die Maschine, sondern den Menschen ins Zentrum stellt (*Developer Happiness*, *Principle of Least Surprise*). Der weltweite Durchbruch gelang 2004 mit dem Web-Framework **Ruby on Rails** (*Convention over Configuration*), das bis heute grosse Plattformen wie GitHub, Shopify und GitLab im Kern antreibt; daneben ist Ruby vor allem bei DevOps- und Security-Tools mit internen DSLs stark verbreitet (u.a. Homebrew, Vagrant, Chef, Fastlane, Metasploit). Im Buch *Seven Languages in Seven Weeks* wird Ruby durch **Mary Poppins** verkörpert: freundlich, hilfsbereit, manchmal fast magisch – und mit viel syntaktischem Zucker («a spoonful of sugar»). Aktuell ist **Ruby 4.0** (Dezember 2025).
+Ruby wurde ab 1993 von Yukihiro «Matz» Matsumoto in Japan entwickelt und 1995 veröffentlicht. Matz wollte eine Sprache schaffen, die mächtiger als Perl und konsequenter objektorientiert als Python ist. Vor allem sollte sie beim Programmieren aber Spass machen und möglichst intuitiv funktionieren (*Principle of Least Surprise*). Den grossen Durchbruch hatte Ruby 2004 mit dem Web-Framework Ruby on Rails, auf dem bis heute die Kernplattformen von GitHub, Shopify und GitLab laufen. Daneben begegnet man Ruby oft bei DevOps- und Security-Werkzeugen wie dem macOS-Paketmanager Homebrew, Fastlane oder Metasploit. Im Buch *Seven Languages in Seven Weeks* wird Ruby passend mit Mary Poppins verglichen: freundlich, hilfsbereit, ein bisschen magisch und mit viel syntaktischem Zucker. Unsere Beispiele basieren auf Ruby 4.0 (veröffentlicht im Dezember 2025).
 
 ## 2. Grundlagen der Sprache
 
-| Merkmal | Umsetzung in Ruby (im Vergleich zu Java / Clojure / Prolog) |
-|---|---|
-| **Typsystem** | **Dynamisch** (Typprüfung zur Laufzeit), aber **stark** (`"5" + 5` wirft `TypeError`, keine implizite Typumwandlung). **Duck Typing** statt Interfaces («entscheidend ist, welche Methoden ein Objekt versteht»). **Keine primitiven Typen**: Selbst `5`, `nil` und `true` sind vollwertige Objekte, Operatoren sind Methodenaufrufe (`3.+(4) #=> 7`). Statische Typannotationen existieren optional extern (RBS, Sorbet). |
-| **Paradigmen** | Multi-Paradigmen-Sprache: rein **objektorientierter** Kern nach Smalltalk-Vorbild, kombiniert mit starken **funktionalen** Mitteln (Blöcke/Closures, `Proc`, `Lambda`, `map`/`select`/`reduce`) und imperativen Konstrukten. |
-| **Ausführung** | **Interpretiert**: Die Referenzimplementierung CRuby/MRI kompiliert Quellcode in Bytecode für die VM **YARV**, unterstützt durch den integrierten JIT-Compiler **YJIT**. Alternativen sind **JRuby** (JVM) und TruffleRuby (GraalVM). |
-| **Kontrollstrukturen** | Neben `if`/`while` auch `unless`/`until` (alle als nachgestellte Modifier nutzbar: `puts "kalt" unless warm?`), `case/when` über `===` (prüft Ranges, Klassen, Regex) sowie strukturelles **Pattern Matching** mit `case/in` (seit Ruby 3.0). |
-| **Datenstrukturen** | Direkte Sprachliterale für `Array`, `Hash` (erhält Einfügereihenfolge), `Range` (`1..10`), `Symbol` (`:name`, internierter Bezeichner) und `String`. Das Mixin **`Enumerable`** stellt über 60 Collection-Operationen bereit (auch verzögert via `.lazy`). |
-| **Besonderheiten** | Klassenbasierte OO (`Person.new`), aber **alle Klassen bleiben zur Laufzeit offen**. Mixins, Singleton-Klassen und Metaprogrammierung machen Ruby zur Paradesprache für **interne DSLs** (Rails, RSpec, Rake). |
+Ruby ist dynamisch, aber stark typisiert. Typen werden also erst zur Laufzeit geprüft, es gibt aber keine stillen Umwandlungen wie in JavaScript: `"5" + 5` bricht sofort mit einem `TypeError` ab. Statt auf Interfaces setzt Ruby auf Duck Typing, entscheidend ist also nur, welche Methoden ein Objekt versteht, nicht welches Interface es implementiert. Primitive Datentypen wie `int` in Java existieren nicht. Selbst Zahlen (`5`), `true` und `nil` sind normale Objekte und eine Rechnung wie `3 + 4` ist eigentlich der Methodenaufruf `3.+(4)`. Wer bei grossen Projekten trotzdem statische Typen möchte, kann diese über externe Tools wie RBS oder Sorbet nachrüsten.
 
-```ruby
-# Strukturelles Pattern Matching (case/in) & funktionale Enumerable-Kette:
-case {x: 3, y: 0}
-in {x: 0, y: 0}            then "Ursprung"
-in {x: Integer => x, y: 0} then "auf x-Achse bei #{x}"   # => trifft zu (x = 3)
-end
+Vom Programmiermodell her verbindet Ruby einen rein objektorientierten Kern (nach dem Vorbild von Smalltalk) mit vielen funktionalen Elementen wie Blöcken, Closures und Lambdas. Ausgeführt wird der Code interpretiert. Die Standard-Implementierung CRuby übersetzt den Quelltext in Bytecode für die virtuelle Maschine YARV, wobei der integrierte JIT-Compiler YJIT häufig genutzten Code spürbar beschleunigt (alternativ läuft JRuby auf der JVM).
 
-[1, 2, 3, 4, 5, 6].select(&:even?).map { |n| n * n }.sum #=> 56
-```
+Bei den Kontrollstrukturen bietet Ruby neben `if` und `while` auch die Gegenstücke `unless` und `until`, die man zur besseren Lesbarkeit auch hinter eine Anweisung stellen kann (`puts "kalt" unless warm?`). Seit Ruby 3.0 gibt es zudem strukturelles Pattern Matching mit `case/in`. Die wichtigsten Datenstrukturen wie `Array`, `Hash`, `Range` (`1..10`) und `Symbol` (`:name`) sind direkt mit eigenen Literalen eingebaut und über das Modul `Enumerable` stehen auf allen Collections über 60 Methoden wie `map`, `select` oder `sum` bereit (siehe `Code/01_grundlagen/` sowie `Code/06_pcp_uebungen/sw07_aufg06_expression_tree.rb`).
 
-*(Demo-Code: `Code/01_grundlagen/typsystem.rb`, `kontrollstrukturen.rb`, `datenstrukturen.rb`, `Code/06_pcp_uebungen/sw07_aufg06_expression_tree.rb`)*
-
-## 3. Interessante Sprachkonzepte
+## 3. Ausgewählte Sprachkonzepte
 
 ### 3.1 Sigils und Namenskonventionen
 
-Als **Sigils** bezeichnet man Präfix-Zeichen an Bezeichnern. Anders als in Perl codieren sie in Ruby nicht den Datentyp, sondern den **Gültigkeitsbereich (Scope)** direkt im Namen:
+Unter Sigils versteht man Präfix-Zeichen vor Variablennamen. Während sie in Perl den Datentyp angeben, sieht man an ihnen in Ruby direkt den Gültigkeitsbereich einer Variable:
 
-| Zeichen | Bedeutung | Beispiel & Verhalten |
+| Schreibweise | Bedeutung | Beispiel |
 |---|---|---|
-| *(keins)* | lokale Variable oder Methode | `schritt = 1` (nur in aktueller Methode / Block sichtbar) |
-| `@` | Instanzvariable (pro Objekt) | `@count` (immer privat; kein `this.` und keine Felddeklaration nötig) |
-| `@@` | Klassenvariable (Hierarchie!) | `@@total` (ein einziger Speicherplatz für Klasse **und alle Unterklassen**) |
-| `$` | globale Variable | `$protokoll`, `$stdout` (im gesamten Prozess sichtbar) |
-| Grossbuchstabe | Konstante / Klassenname | `MAX = 3`, `Person` (Neuzuweisung erzeugt nur Warnung; Schutz via `.freeze`) |
-| `:` | Symbol (eigener Datentyp) | `:name` (unveränderlicher, im Speicher nur einmal abgelegter Name) |
+| kein Präfix | lokale Variable oder Methode | `schritt = 1` |
+| `@` | Instanzvariable (gehört zu einem einzelnen Objekt, immer privat) | `@count` |
+| `@@` | Klassenvariable (geteilt über die Klasse und alle Unterklassen) | `@@total` |
+| `$` | globale Variable (im ganzen Programm sichtbar) | `$stdout`, `$save` |
+| Grossbuchstabe | Konstante bzw. Klassenname (`MAX`, `Person`)  | `MAX = 3` |
 
-Ergänzt werden Sigils durch **Methoden-Suffixe**: `?` kennzeichnet Prädikate (`voll?`), `!` warnt vor «gefährlichen» bzw. in-place mutierenden Varianten (`sort!` verändert das Original, `sort` liefert eine Kopie), und `=` definiert Setter (`a.name = "A"` ist syntaktischer Zucker für `a.name=("A")`). Gegenüber Java entfällt viel Boilerplate, doch es entstehen zwei typische Fehlerquellen: Erstens liefern nie initialisierte Instanzvariablen ohne Fehlermeldung `nil` (ein Tippfehler wie `@cuont` bleibt beim Lesen unbemerkt). Zweitens wird `@@` über den gesamten Vererbungsbaum geteilt – setzt `class Hund < Tier` die Variable `@@laut = "Wuff"`, überschreibt das auch `Katze.laut`! Da Klassen selbst Objekte sind, nutzt man in Ruby stattdessen meist **Klassen-Instanzvariablen** (`@laut` direkt im Klassenkörper).
+Auch bei Methodennamen gehören bestimmte Endungen fest zur Sprache: Ein `?` steht für Methoden mit Wahrheitswert (`voll?`), ein `!` warnt vor Methoden, die das Objekt direkt verändern (`sort!` sortiert das bestehende Array, `sort` gibt eine Kopie zurück) und `=` kennzeichnet Setter (`a.name = "A"` ruft intern die Methode `name=` auf).
 
-*(Demo-Code: `Code/02_sigils/sigils.rb`, `Code/06_pcp_uebungen/sw07_aufg07_telefonverzeichnis.rb`)*
+Im Vergleich zu Java spart man sich dadurch alle Felddeklarationen und jedes `this.`. Beim Programmieren sind uns aber zwei typische Stolperfallen aufgefallen, die wir in `Code/02_sigils/sigils.rb` genauer zeigen. Erstens liefert eine noch nie gesetzte Instanzvariable keinen Fehler, sondern einfach `nil`, wodurch Tippfehler wie `@cuont` leicht unbemerkt bleiben. Zweitens existiert eine `@@`-Variable nur ein einziges Mal für den gesamten Vererbungsbaum. Überschreibt `Hund < Tier` den Wert von `@@geraeusch`, ändert er sich gleichzeitig auch für `Katze < Tier`. In der Praxis verwendet man auf Klassenebene deshalb meist normale `@`-Variablen, da jede Klasse selbst ein eigenes Objekt ist.
 
-### 3.2 Objektorientierung: Mixins, Singleton-Klassen und Monkey Patching
+### 3.2 Mixins, Singleton-Klassen und Monkey Patching
 
-**Einfachvererbung & Mixins.** Wie Java besitzt Ruby nur Einfachvererbung (`class Student < Person`), und Instanzvariablen sind strikt gekapselt (Zugriff von aussen nur über Methoden, z.B. per `attr_reader`). Statt Mehrfachvererbung werden **Module als Mixins** mit `include` in die Method-Lookup-Chain (`ancestors`) eingehängt (oder mit `prepend` sogar *vor* die Klasse geschaltet). Wer nur `<=>` implementiert, erhält über `include Comparable` alle Vergleichsoperatoren (`<`, `==`, `>`, `between?`, `clamp`) gratis; wer `each` implementiert, bekommt mit `Enumerable` über 60 Collection-Methoden:
+Wie Java erlaubt Ruby bei Klassen nur Einfachvererbung (`class Student < Person`). Um trotzdem Code über Klassengrenzen hinweg zu teilen, nutzt Ruby Module als sogenannte Mixins (`include`). Anders als klassische Java-Interfaces bringen Module fertige Methoden mit, die in die Suchkette (`ancestors`) der Klasse gehängt werden. Implementiert eine eigene Klasse nur den Vergleichsoperator `<=>` und bindet `Comparable` ein, funktionieren `<`, `==`, `>` und `between?` sofort automatisch.
+
+Ausserdem besitzt jedes Objekt im Hintergrund eine eigene, versteckte Singleton-Klasse. Damit kann man Methoden definieren, die wirklich nur ein einziges Objekt hat (z.B. `def s.schrei` auf einem einzelnen String). Aus demselben Grund braucht Ruby kein Schlüsselwort `static`. Eine Klassenmethode `def self.foo` ist einfach eine Methode in der Singleton-Klasse des Klassenobjekts.
+
+Noch ungewohnter aus Java-Sicht ist, dass Klassen in Ruby nie abgeschlossen sind. Selbst eingebaute Klassen wie `Integer` oder `String` lassen sich jederzeit wieder öffnen und umbauen (*Monkey Patching*). Das ermöglicht sehr lesbaren Code wie `5.minuten` (oder `3.days.ago` in Rails), ist aber gefährlich, weil solche Änderungen global im gesamten Prozess gelten. Überschreibt man etwa `String#length`, betrifft das sofort auch fremde Bibliotheken. Abhilfe schaffen *Refinements*, die eine Erweiterung mit `using` lokal auf die aktuelle Datei oder das aktuelle Modul begrenzen (Beispiele in `Code/03_oo_mixins/` und `sw01_aufg03_adt_stack.rb`):
 
 ```ruby
-module Begruessbar
-  def begruesse = "Hallo, ich bin #{name}"
-end
-
 class Person
-  include Comparable, Begruessbar
-  attr_reader :name, :alter
-  def initialize(name, alter) = (@name, @alter = name, alter)
+  include Comparable                             # liefert <, <=, ==, >, between?, clamp
+  attr_reader :alter
+  def initialize(alter) = @alter = alter
   def <=>(other) = alter <=> other.alter
 end
-class Student < Person; end
 
-Student.ancestors   #=> [Student, Person, Begruessbar, Comparable, Object, Kernel, BasicObject]
-```
-
-**Singleton-Klassen (warum `static` fehlt).** Jede Klasse ist selbst eine Instanz von `Class`, und jedes Objekt kann eine eigene versteckte **Singleton-Klasse** («Eigenclass») erhalten. Definiert man `def s.schrei = upcase + "!"`, existiert `schrei` ausschliesslich auf diesem einen String `s`. Klassenmethoden (`def self.foo`) sind in Ruby daher kein Spezialkonstrukt wie Javas `static`, sondern gewöhnliche Methoden in der Singleton-Klasse des Klassenobjekts (`Person.singleton_class #=> #<Class:Person>`).
-
-**Offene Klassen (Monkey Patching) & Refinements.** `class Integer` legt keine neue Klasse an, sondern öffnet die bestehende `Integer`-Klasse erneut. Erweiterungen wirken sofort auf alle – auch bereits existierende – Instanzen (`5.minuten #=> 300`, in Rails `3.days.ago`). Die Schattenseite: Überschreibt man bestehende Methoden wie `String#length`, gilt die Änderung **global im gesamten Prozess** und kann fremde Bibliotheken subtil beschädigen. Moderne Ruby-Programme kapseln solche Erweiterungen daher als **Refinements**, die erst per `using` und strikt **lexikalisch lokal** in der aktuellen Datei oder im Modul aktiv werden:
-
-```ruby
 class Integer; def minuten = self * 60; end      # globales Monkey Patching: 5.minuten #=> 300
-
-module Zeiteinheiten                             # sichere Alternative: Refinement
-  refine Integer do
-    def stunden = self * 3600
-  end
+module Zeit
+  refine Integer do def h = self * 3600 end      # Refinement: erst nach `using Zeit` aktiv
 end
-# 2.stunden wirft ausserhalb NoMethodError – erst nach `using Zeiteinheiten` liefert es 7200
 ```
-
-*(Demo-Code: `Code/03_oo_mixins/offene_klassen.rb`, `vererbung_mixins.rb`, `eigenes_enumerable.rb`, `singleton_klassen.rb`, `Code/06_pcp_uebungen/sw01_aufg03_adt_stack.rb`)*
 
 ### 3.3 Metaprogrammierung, Ghost Methods und interne DSLs
 
-Da Klassenkörper in Ruby zur Definitionszeit ganz normal ausgeführt werden, lässt sich Code dynamisch generieren und umlenken:
-- **`define_method`** erzeugt Methoden zur Laufzeit aus Daten (z.B. Statusmethoden aus einem Array; so baut Ruby auch `attr_accessor`).
-- **`method_missing` («Ghost Methods»)**: Findet Ruby eine Methode weder in der Singleton-Klasse noch in Klasse, Mixins oder Oberklassen bis hinauf zu `BasicObject`, ruft es `method_missing(name, *args)` auf. Überschreibt man diesen Hook, lassen sich Aufrufe verarbeiten, für die nirgends ein `def` existiert – etwa `Roman.XIV` oder dynamische Abfragen wie `find_by_stadt("Luzern")`. Damit Introspection (`respond_to?`, `method(...)`) konsistent bleibt und echte Tippfehler weiterhin einen `NoMethodError` auslösen, muss man stets `respond_to_missing?` ergänzen und im Zweifel `super` aufrufen. Der Preis von Ghost Methods: Sie tauchen nicht in `Roman.methods` auf, bieten kein IDE-Autocomplete und umgehen beim Suchen die komplette Vererbungskette.
-- **`send` & Hooks:** `obj.send(:methode, arg)` ruft Methoden per Namen auf (auch private; `public_send` respektiert Sichtbarkeit), während Hooks wie `inherited` oder `included` automatisch auf Ereignisse im Klassenmodell reagieren.
+Weil eine Klassendefinition in Ruby normaler ausführbarer Code ist, kann ein Programm zur Laufzeit Methoden erzeugen (`define_method`, so funktioniert auch `attr_accessor`) oder per Namen aufrufen (`send`). Findet Ruby beim Aufruf einer Methode in der gesamten Vererbungskette keinen Treffer, wirft es nicht direkt einen Fehler, sondern ruft zuerst `method_missing` auf. Überschreibt man diese Methode, lassen sich sogenannte *Ghost Methods* bauen, die man aufrufen kann, obwohl sie nirgends mit `def` im Code stehen (etwa `Roman.XIV` oder dynamische Abfragen wie `find_by_stadt("Luzern")`). Damit `respond_to?` ehrlich antwortet und echte Tippfehler weiterhin einen `NoMethodError` auslösen, sollte man immer auch `respond_to_missing?` implementieren und für unbekannte Namen `super` aufrufen. Der Nachteil solcher Geistermethoden ist allerdings, dass die IDE sie nicht vorschlagen kann und jeder Aufruf zuerst die ganze Suchkette durchgehen muss.
+
+Kombiniert man optionale Klammern, Blöcke und `instance_eval` (welches `self` innerhalb eines Blocks auf das neue Objekt setzt), lassen sich sehr schlanke interne DSLs schreiben. Wo Clojure solche DSLs über Makros zur Compile-Zeit umsetzt, passiert in Ruby alles zur Laufzeit über normale Methodenaufrufe (siehe `Code/04_metaprogrammierung/` und `sw06_aufg06_stack_maschine.rb`):
 
 ```ruby
 class Roman
   MUSTER = /\A[MDCLXVI]+\z/
-  def self.method_missing(name, *args)
-    return super unless name.match?(MUSTER)       # unbekannter Name → NoMethodError via super
-    roman_to_int(name.to_s)                       # «Ghost Method»: Name selbst trägt den Wert
-  end
+  def self.method_missing(name, *) = name.match?(MUSTER) ? roman_to_int(name.to_s) : super
   def self.respond_to_missing?(name, priv = false) = name.match?(MUSTER) || super
 end
-Roman.XIV                     #=> 14
-Roman.methods.include?(:XIV)  #=> false
-```
+Roman.XIV                        #=> 14   (aber Roman.methods.include?(:XIV) #=> false)
 
-Zusammen mit optionalen Klammern und `instance_eval` (das `self` innerhalb eines übergebenen Blocks auf das Empfängerobjekt setzt) entstehen elegante **interne DSLs** – im Gegensatz zu Clojures Compile-Zeit-Makros rein zur Laufzeit. Eine wichtige Nuance zeigt unser Demo-Code in `pizza_dsl.rb`: Weil `instance_eval` das `self` austauscht, sind eigene Instanzvariablen des Aufrufers (`@lieblingsbelag`) im DSL-Block nicht mehr sichtbar; braucht man den äusseren Kontext, übergibt man stattdessen einen Blockparameter (`yield self`).
-
-```ruby
 class Pizza
-  def initialize(&block) = instance_eval(&block)  # self im Block = neue Pizza-Instanz
-  def groesse(g) = @groesse = g
-  def belag(*z)  = (@belag ||= []).concat(z)
+  def initialize(&b) = instance_eval(&b)   # self im Block ist die Pizza-Instanz
+  def belag(*z) = (@belag ||= []).concat(z)
 end
-Pizza.new { groesse :gross; belag :tomate, :mozzarella }
+Pizza.new { belag :tomate, :mozzarella }
 ```
 
-*(Demo-Code: `Code/04_metaprogrammierung/ghost_methods.rb`, `define_method.rb`, `send_und_hooks.rb`, `pizza_dsl.rb`, `Code/06_pcp_uebungen/sw06_aufg06_stack_maschine.rb`)*
+### 3.4 Continuations und Fibers
 
-### 3.4 Continuations (`callcc`) und Fibers
+Mit `Kernel#callcc` (*call with current continuation*, übernommen aus Scheme) kann Ruby den aktuellen Stand der Ausführung inklusive einer Kopie des Call-Stacks als Objekt einfangen. Man kann sich das gut wie ein Savegame in einem Spiel vorstellen: Man merkt sich den Ausgang von `callcc` in einer Variable, während normale Variablen auf dem Heap ihren aktuellen Wert behalten. Ruft man das gespeicherte Objekt später mit `.call(wert)` auf, springt das Programm genau an diese Stelle zurück, selbst wenn die ursprüngliche Methode inzwischen längst beendet wurde. Auf diese Weise lassen sich Kontrollstrukturen wie ein `goto` (SW01) oder automatisches Backtracking wie in Prolog (`amb`-Operator) in wenigen Zeilen nachbauen.
 
-Eine **Continuation** repräsentiert «den Rest der laufenden Berechnung» als Objekt (`Kernel#callcc`, bekannt aus Scheme). Anschaulich wirkt sie wie ein **Savegame im Spiel**: `callcc { |c| c }` speichert die aktuelle Programmposition inklusive des gesamten Call-Stacks; ein späteres `k.call(...)` lädt diesen Speicherpunkt und kehrt *erneut* aus `callcc` zurück, während veränderliche Variablen ihren aktuellen Wert behalten. Damit lassen sich Kontrollstrukturen wie ein C-artiges `goto` (PCP-Übung SW01), ein vorzeitiges `break` aus tiefen Aufrufen oder mit wenigen Zeilen McCarthys nichtdeterministischer **`amb`-Operator** nachbauen, der Logikrätsel per Tiefensuche und automatischem **Backtracking wie Prolog** löst:
+Weil das Kopieren des Stacks teuer ist und der Programmfluss mit `callcc` schnell unübersichtlich wird, gilt es seit Ruby 2.2 als obsolet. Als moderner, deutlich verständlicherer Ersatz dienen *Fibers*. Eine Fiber hat ihren eigenen kleinen Stack, lässt sich mit `Fiber.yield` gezielt pausieren und mit `resume` Schritt für Schritt fortsetzen. Ruby nutzt Fibers unter der Haube unter anderem für externe Iteratoren (`Enumerator#next`) und nicht-blockierendes I/O (siehe `Code/05_continuations/` sowie `sw01_aufg01_goto_und_rekursion.rb` und `sw07_aufg03_unendliche_folgen.rb`):
 
 ```ruby
-require "continuation"          # Warnung: "callcc is obsolete; use Fiber instead"
-def waehle(optionen) = callcc { |ausgang| $save = ausgang; optionen.shift }
-
+require "continuation"
+def waehle(d) = callcc { |ausgang| $save = ausgang; d.shift }
 draehte = [:rot, :blau, :gruen]
-draht = waehle(draehte)         # waehle() ist hier bereits komplett beendet!
-puts "Schneide :#{draht}..."
-$save.call(draehte.shift) if draht != :gruen  # BOOM! waehle() kehrt mit nächstem Draht zurück
-puts "Entschärft mit :#{draht}!"              # → :rot, :blau, dann Entschärft mit :gruen!
-```
+draht = waehle(draehte)                       # waehle() ist hier eigentlich schon beendet
+$save.call(draehte.shift) if draht != :gruen  # Fehlversuch: springt mit nächstem Draht zurück
 
-Technisch muss CRuby für beliebige Mehrfach-Rücksprünge den C-/VM-Stack kopieren und wiederherstellen. Das kostet Performance, verträgt sich schlecht mit C-Erweiterungen und erzeugt schnell schwer durchschaubaren «Spaghetti-Kontrollfluss». Deshalb ist `callcc` seit Ruby 2.2 als **obsolet** eingestuft (ein Antrag auf endgültige Entfernung wurde 2025 jedoch wegen des hohen Lehrwerts für Ruby 4.0 abgelehnt). Der moderne Ersatz sind **Fibers**: leichtgewichtige, kooperative Koroutinen mit eigenem kleinem Stack, die mit `Fiber.yield` gezielt pausieren und mit `resume` genau dort fortfahren (Werte können dabei in beide Richtungen übergeben werden). Fibers sind viel einfacher nachvollziehbar und bilden unter der Haube die Basis für externe Iteratoren (`Enumerator#next`, etwa um zwei unendliche Folgen im Gleichschritt zu durchlaufen) sowie für nicht-blockierendes Async-I/O:
-
-```ruby
 fib = Fiber.new { a, b = 0, 1; loop { Fiber.yield a; a, b = b, a + b } }
-6.times.map { fib.resume }      #=> [0, 1, 1, 2, 3, 5]
+6.times.map { fib.resume }                    #=> [0, 1, 1, 2, 3, 5]
 ```
 
-*(Demo-Code: `Code/05_continuations/callcc.rb`, `fibers.rb`, `Code/06_pcp_uebungen/sw01_aufg01_goto_und_rekursion.rb`, `sw07_aufg03_unendliche_folgen.rb`)*
+## 4. Demo-Code und gelöste PCP-Übungen
 
-## 4. Demo-Code & gelöste PCP-Übungen
-
-Sämtliche lauffähigen Skripte liegen unter `Code/` (Setup & Übersicht in `Code/README.md`, Gesamttest über `ruby Code/run_all.rb`). Die Kapitelordner `01_grundlagen/` bis `05_continuations/` starten jeweils mit dem Kernbeispiel aus dem Bericht und zeigen anschliessend weiterführende Muster sowie Stolperfallen (u.a. `@@`-Vererbungsfalle vs. Klassen-Instanzvariablen, globales Monkey Patching vs. Refinements, `find_by_*`-Abfragen, `self`-Wechsel bei `instance_eval` und ein vollständiges 4-Stockwerke-Logikrätsel mit `amb`-Backtracking). Darüber hinaus enthält `06_pcp_uebungen/` **sieben in Ruby gelöste Aufgaben aus den PCP-Übungen** (SW01–SW07): `goto` & Rekursion mittels `callcc` (SW01), verketteter ADT-Stack mit `Enumerable`/`Comparable` & Singleton-Methode (SW01), Zentralschweizer Karte färben (SW02), Stack-Maschine als interne DSL (SW06), unendliche Zahlenfolgen mit `Fiber` und `Enumerator.produce` (SW07), Expression-Tree-Compiler mit `Data.define` & Pattern Matching (SW07) sowie das Telefonverzeichnis mit `$`-Sigil und `!`-Konvention (SW07).
+Alle Code-Beispiele liegen im Ordner `Code/` und lassen sich gesammelt über `ruby Code/run_all.rb` ausführen (Installation und Dateiübersicht stehen in `Code/README.md`). Neben den Skripten zu den besprochenen Konzepten enthält `Code/06_pcp_uebungen/` sieben in Ruby gelöste Aufgaben aus den PCP-Übungen (SW01 bis SW07), darunter die `goto`-Simulation mit `callcc`, den verketteten Stack mit `Enumerable`, das Färben der Zentralschweizer Karte, die Stack-Maschine als interne DSL und unendliche Zahlenfolgen mit `Fiber`.
 
 ## 5. Technisches Team-Fazit
 
-Ruby ist eine **aussergewöhnlich ausdrucksstarke, konsistente und angenehm lesbare** Sprache. Durch das reine Objektmodell, Mixins und Blöcke schrumpft typischer Java-Boilerplate auf wenige Zeilen zusammen. Gleichzeitig zeigen Ghost Methods, offene Klassen und `instance_eval` die zentrale Design-Abwägung der Sprache: Ruby tauscht statische Garantien bewusst gegen maximale Flexibilität zur Laufzeit. Wo Methoden dynamisch entstehen oder bestehende Klassen verändert werden, stossen IDE-Autovervollständigung, Refactoring-Tools und statische Prüfung an Grenzen, und Fehler treten oft erst zur Laufzeit auf. Hinzu kommen die trotz YJIT geringere Roh-Performance gegenüber kompilierten Sprachen sowie der Global VM Lock (GVL), der echte CPU-Parallelität in Threads verhindert. Für **Web-Backends (Rails), Skripting, schnelle Prototypen und interne DSLs** würden wir Ruby sofort einsetzen; für grosse, performance-kritische oder **statisch typisierte** Systeme würden wir Java, Kotlin oder Rust vorziehen.
+Ruby hat uns vor allem dort überzeugt, wo man mit wenig Code viel ausdrücken möchte. Durch das durchgängige Objektmodell, Mixins und Blöcke schreibt man deutlich kürzeren und oft auch besser lesbaren Code als in Java. Gleichzeitig haben Konzepte wie Ghost Methods, offene Klassen und `instance_eval` einen klaren Preis: Wenn Methoden erst zur Laufzeit entstehen oder bestehende Klassen verändert werden, können Compiler und IDE kaum noch helfen und Fehler fallen oft erst spät beim Ausführen auf. Dazu kommen die geringere Geschwindigkeit gegenüber kompilierten Sprachen und der Global VM Lock (GVL), der echte Parallelität über mehrere CPU-Kerne in Threads einschränkt. Für Web-Backends mit Rails, Skripte oder Prototypen würden wir Ruby gerne einsetzen. Für grosse, langlebige oder stark performance-abhängige Systeme würden wir dagegen klar eine statisch typisierte Sprache wie Java, Kotlin oder Rust bevorzugen.
 
 ## 6. Persönliches Fazit
 
-### Luca Bucher
-Nutzt man die Standard-Features von Ruby, finde ich, dass man den Code sehr gut lesen kann. Die Lesbarkeit hört aber beispielsweise bei Continuations (`callcc`) schnell auf – da muss man schon sehr bei der Sache sein, um den Programmfluss noch zu durchschauen. Beim Schreiben war der Einstieg für mich anfangs ungewohnt, da ich Ruby noch gar nicht kannte. Wegen der dynamischen Typisierung kann die IDE nicht immer den Typ einer Variable herleiten und schlägt deshalb oft nicht die Methoden vor, die ich gesucht habe (besonders bei Metaprogrammierung und Ghost Methods). Schon aus diesem Grund bevorzuge ich im Alltag weiterhin Sprachen mit statischer Typisierung.
+### 6.1 Luca Bucher
+Nutzt man die Standard-Features von Ruby, finde ich, dass man den Code relativ gut lesen kann. Die Lesbarkeit hört aber beispielsweise bei Continuations (`callcc`) schnell auf. Da muss man schon sehr bei der Sache sein, dass man den Fluss des Programms noch versteht. Beim Schreiben war es für mich anfangs eher ungewohnt, da ich Ruby vorher noch gar nicht kannte. Wegen der dynamischen Typisierung kann die IDE nicht immer den richtigen Typ einer Variable erraten und schlägt deshalb oft nicht die Methoden vor, die ich gesucht habe (vor allem bei Metaprogrammierung und Ghost Methods). Nur schon aus diesem Grund bevorzuge ich im Alltag eher Sprachen mit statischer Typisierung.
 
-### Lino Meyer
-*[TODO Lino Meyer: Persönliches Fazit hier ergänzen (ca. 1 Abschnitt zu persönlichen Erkenntnissen, Aha-Momenten und Erfahrungen mit Ruby)]*
+### 6.2 Lino Meyer
+*[TODO Lino Meyer: Persönliches Fazit hier ergänzen (ca. 1 Abschnitt zu eigenen Erkenntnissen und Erfahrungen mit Ruby)]*
 
----
-*Quellen: B. Tate, «Seven Languages in Seven Weeks», 2010 · P. Perrotta, «Metaprogramming Ruby 2», 2014 · docs.ruby-lang.org (Ruby 4.0) · bugs.ruby-lang.org, Misc #21299*
+Quellen: B. Tate, *Seven Languages in Seven Weeks* (2010); P. Perrotta, *Metaprogramming Ruby 2* (2014); offizielle Dokumentation zu Ruby 4.0 (docs.ruby-lang.org); Ruby Issue Tracker Misc #21299 (bugs.ruby-lang.org).
