@@ -113,7 +113,8 @@ Nutzt man die Standard-Features von Ruby, finde ich, dass man den Code relativ g
 *[TODO Lino Meyer: Persönliches Fazit hier ergänzen (ca. 1 Abschnitt zu eigenen Erkenntnissen und Erfahrungen mit Ruby)]*
 
 Quellen:
-- B. Tate, *Seven Languages in Seven Weeks* (2010); P. Perrotta, *Metaprogramming Ruby 2* (2014)
+- B. Tate, *Seven Languages in Seven Weeks* (2010)
+- P. Perrotta, *Metaprogramming Ruby 2* (2014)
 - offizielle Dokumentation zu Ruby 4.0 (docs.ruby-lang.org)
 - Ruby Issue Tracker Misc #21299 (bugs.ruby-lang.org)
 - Wikipedia (de.wikipedia.org/wiki/Ruby_(Programmiersprache))
