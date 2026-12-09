@@ -107,10 +107,14 @@ Ruby hat uns vor allem dort überzeugt, wo man mit wenig Code viel ausdrücken m
 ## 6. Persönliches Fazit
 
 ### 6.1 Luca Bucher
+
 Nutzt man die Standard-Features von Ruby, finde ich, dass man den Code relativ gut lesen kann. Die Lesbarkeit hört aber beispielsweise bei Continuations (`callcc`) schnell auf. Da muss man schon sehr bei der Sache sein, dass man den Fluss des Programms noch versteht. Beim Schreiben war es für mich anfangs eher ungewohnt, da ich Ruby vorher noch gar nicht kannte. Wegen der dynamischen Typisierung kann die IDE nicht immer den richtigen Typ einer Variable erraten und schlägt deshalb oft nicht die Methoden vor, die ich gesucht habe (vor allem bei Metaprogrammierung und Ghost Methods). Nur schon aus diesem Grund bevorzuge ich im Alltag eher Sprachen mit statischer Typisierung.
 
 ### 6.2 Lino Meyer
-*[TODO Lino Meyer: Persönliches Fazit hier ergänzen (ca. 1 Abschnitt zu eigenen Erkenntnissen und Erfahrungen mit Ruby)]*
+
+Positiv aufgefallen an Ruby ist mir vor allem, wie vielseitig die Sprache ist. Man kann objektorientiert, funktional oder mit Metaprogramming fast wie in Prolog Probleme lösen. Zusammen mit Mixins, Continuations, etc. gibt es viele verschiedene herangehensweisen für jedes Projekt. Überrascht hat mich vor allem, wie einfach der Einstieg in Ruby ist. Die Syntax ist sehr simpel und man schreibt sehr schnell funktionierenden Code. Mit all den Features weiteren Features, wie z.B. Continuations oder Metaprogramming wird es aber sehr schnell sehr komplex und unübersichtlich. Ich empfinde Ruby also als «easy to learn, hard to master». All diese Möglichkeiten finde ich grundsätzlich als etwas Positives, weil man damit sehr elegante oder coole Lösungen bauen kann, aber man schiesst sich damit auch schnell ins Bein. Gerade weil alles zur Laufzeit änderbar ist, läuft man schnell in ein Problem. Mit mehr Ruby Erfahrung wird das aber wohl einfacher.
+
+Für kleinere Projekte und Skripte finde ich Ruby auf jeden Fall sehr intereassant. Ich denke aber sobald ein Projekt grösser wird, werden all die Möglichkeiten die Ruby bietet, zusammen mit der dynamischen Typisierung, schnell zu einem Problem. Dort fühle ich mich mit einer statisch typisierten Sprache wohler.
 
 Quellen:
 - B. Tate, *Seven Languages in Seven Weeks* (2010)
