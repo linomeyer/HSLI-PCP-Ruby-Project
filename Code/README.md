@@ -52,6 +52,7 @@ ruby run_all.rb 03                 # nur Ordner 03_…
 | `sw07_aufg03_unendliche_folgen.rb`  |          | Clojure-Übung SW07: unendliche Zahlenfolgen mit `Fiber` sowie `Enumerator.produce` & `lazy`                      |
 | `sw07_aufg06_expression_tree.rb`    |          | Clojure-Übung SW07: unveränderliche AST-Knoten (`Data.define`), Pattern Matching (`case/in`) & Compiler          |
 | `sw07_aufg07_telefonverzeichnis.rb` |          | Clojure-Übung SW07: globale Variable `$phone_dir`, `!`-Konvention bei Mutation vs. funktionale Variante          |
+| **99_presentation_examples/**       | -        | Herauskopierte Code-Snippets aus obigen Files für die Präsentation                                               |
 
 ## Hinweise
 
